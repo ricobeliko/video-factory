@@ -1,0 +1,82 @@
+{
+  "channel": "dose-diaria-de-internet",
+  "youtubeChannelId": "UCss-ng7mkGuB2v-5KKtIN9A",
+  "handle": "@DoseDiariaDeInternet_",
+  "updatedAt": "2026-11-30",
+  "baselineAudit28d": {
+    "period": "2026-11-01 a 2026-11-28",
+    "subscribersTotal": 141,
+    "subscribersDelta28d": 21,
+    "views28d": 10672,
+    "engagedViews28d": 3400,
+    "watchTimeHours28d": 36.4,
+    "shortsViewedPct": 31.6,
+    "shortsSwipedAwayPct": 68.4,
+    "normalRetentionRangePct": "58.2% - 64.7%",
+    "advancedModeImpressions": 2487,
+    "advancedModeCtrPct": 2.8,
+    "shortsFeedTrafficPct": 94.7,
+    "newViewersPct": 97,
+    "returningViewersPct": 0,
+    "typicalCommentsRecentShorts": 0,
+    "typicalDurationRangeSeconds": "58 - 91"
+  },
+  "targets30d": {
+    "targetDurationSeconds": "32 - 48 (teto duro 52s)",
+    "shortsViewedPct": ">= 60% (meta final >= 70%)",
+    "avgPercentageViewed": ">= 90% - 105%",
+    "advancedModeCtrPct": ">= 6.0%",
+    "commentsPerShort": ">= 5"
+  },
+  "winningPillarsInChannel": [
+    {
+      "pillar": "duelo_comparacao",
+      "evidence": [
+        "Cobra ou Abelha Africana: qual é mais letal? (1.730 views all-time; 6,1% CTR em 28d)",
+        "Chumbo ou Algodão no Vácuo: Qual é mais pesado? (1.218 views)"
+      ],
+      "action": "Aumentar frequência com duração 35-42s e pergunta final 'Qual você achou que ganhava?'"
+    },
+    {
+      "pillar": "aviacao",
+      "evidence": [
+        "Por que os aviões NUNCA voam pelo meio do Oceano Pacífico? (1.123 views, 5,4h, +5 insc., 8,6% CTR)",
+        "O destino chocante da comida que sobra nos voos! (1.158 views, 3,8h, +2 insc.)"
+      ],
+      "action": "Explorar bastidores de cabine, segurança, física de voo e regras ocultas (2-4 palavras no Frame-Capa)"
+    },
+    {
+      "pillar": "corpo_cerebro",
+      "evidence": [
+        "Por que os bebês nascem com olhos azuis e eles mudam de cor? (1.267 views, 581 imp., 5,2% CTR)",
+        "Acordar um sonâmbulo MATA? (1.030 views, 284 imp., 3,5% CTR)",
+        "Seu cérebro te engana toda vez que você pisca! (520 views, 9,1% CTR)"
+      ],
+      "action": "Usar desafios interativos ('testa aí') e curiosidades verificáveis do corpo humano em 32-45s"
+    },
+    {
+      "pillar": "e_se_ciencia",
+      "evidence": [
+        "E se os oceanos sumissem da Terra em um piscar de olhos? (1.178 views, 5,9h, +5 insc.)",
+        "E se a eletricidade sumisse AGORA? (113,8% retenção média nas primeiras 17h)"
+      ],
+      "action": "Usar cenários de escala impossível com contagem regressiva rápida (Segundo 1 -> Minuto 1 -> Dia 1) em até 45s"
+    }
+  ],
+  "underperformingPatternsToStop": [
+    "Shorts longos de 60s a 91s (derrubam retenção média para 58%-64%).",
+    "Títulos com clichês gastos ('A verdade revelada!', 'A verdade vai te chocar!', 'A verdade que ninguém te conta!').",
+    "Abertura lenta sem Frame-Capa visual nos primeiros 1,5s (gera 68,4% de Swiped Away).",
+    "Encerrar sem loop nem pergunta-isca (gera 0 comentários)."
+  ],
+  "yppMonetizationAlerts": [
+    "Os 4 maiores Shorts históricos do canal (mar-abr/2024: 13.187, 7.562, 4.005 e 2.200 views) são '#edit #funny' de clipes de terceiros (bolo, basquete, F1). Isso representa risco ALTO de reprovação por Reused Content na revisão humana do YPP — revisar com o operador antes de solicitar monetização.",
+    "Manter 100% da produção nova estritamente autoral, factual e com declaração de Uso de IA = Sim."
+  ],
+  "weeklyLog": [
+    {
+      "date": "2026-11-30",
+      "notes": "Baseline inicial capturada no Studio + 10 outliers BR coletados. Próxima auditoria prevista: 2026-12-07."
+    }
+  ]
+}

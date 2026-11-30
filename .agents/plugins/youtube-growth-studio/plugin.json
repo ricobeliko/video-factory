@@ -1,0 +1,12 @@
+{
+  "name": "youtube-growth-studio",
+  "displayName": "YouTube Growth Studio — Motor de Crescimento, Shorts & Monetização YPP",
+  "version": "1.0.0",
+  "description": "Agentes especializados (Analytics & Outliers, Roteirista Embalagem-Primeiro para Shorts curtos, Comunidade & Comentários, Thumbs & Frame-Capa) e skills focadas em retenção, Viewed vs. Swiped Away e aprovação limpa na monetização do YouTube (YPP).",
+  "suggestedPrompts": [
+    "Rode uma auditoria semanal somente leitura no YouTube Studio do canal Dose Diária De Internet e atualize o relatório de Viewed vs. Swiped Away, retenção e CTR.",
+    "Pesquise 10 novos Shorts outliers BR no YouTube para os pilares do Dose Diária De Internet e atualize docs/growth/outliers_dose_diaria_internet.json.",
+    "Gere 5 pautas + títulos curtos + ganchos de 0-2s + frame-capa (2-4 palavras) + comentário fixado para Shorts de 32-48s do Dose Diária De Internet respeitando as regras de monetização YPP.",
+    "Faça a ronda de comunidade no Dose Diária De Internet: fixe comentários-isca nos Shorts novos, responda comentários reais e planeje 3 enquetes/quizzes semanais."
+  ]
+}

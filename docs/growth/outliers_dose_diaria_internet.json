@@ -1,0 +1,172 @@
+{
+  "channel": "dose-diaria-de-internet",
+  "youtubeChannelId": "UCss-ng7mkGuB2v-5KKtIN9A",
+  "locale": "pt-BR",
+  "format": "youtube_shorts_9x16",
+  "targetDurationSeconds": {
+    "min": 32,
+    "ideal": 40,
+    "max": 48,
+    "hardCap": 52
+  },
+  "collectedAt": "2026-11-30",
+  "source": "youtube.com (pesquisa ao vivo somente leitura)",
+  "monetizationPolicy": {
+    "yppEligibleOnly": true,
+    "rules": [
+      "Conteúdo 100% original e autoral com pesquisa factual verificável (zero clipes #edit/#funny de terceiros).",
+      "Declaração obrigatória de conteúdo alterado/sintético (Uso de IA: Sim) quando houver mídia ou voz sintética realista.",
+      "Zero clickbait enganoso, zero alarmismo médico/perigoso, zero repetição em massa do mesmo roteiro/template.",
+      "Zero YouTube Promotions / compra de tráfego."
+    ]
+  },
+  "coreFormulas": [
+    "Segredo / Bastidor Oculto: 'O QUARTO SECRETO dos aviões que os passageiros NUNCA veem!'",
+    "Escala Impossível / Infográfico Vertical: 'o oceano é muito mais fundo que você imagina' / 'E se você cortasse uma árvore do tamanho da Terra?'",
+    "Número Concreto + Curiosidade Física: 'Como um Avião de 200 Toneladas Voa'",
+    "Proibição / Imperativo Direto: 'NUNCA RETIRE SEU CÉREBRO DO LUGAR'",
+    "Desafio Interativo Imediato: 'Você vai sentir DOIS narizes… testa aí'",
+    "Título Ultracurto (2 a 6 palavras): 'Ricochete Letal?' / 'O cérebro criou o próprio nome'",
+    "Frame-Capa 0-1,5s com 2 a 4 palavras gigantes em branco/amarelo + contorno preto grosso + 1 único ponto focal"
+  ],
+  "blockedTitleCliches": [
+    "A verdade revelada!",
+    "A verdade vai te chocar!",
+    "A verdade que ninguém te conta!",
+    "Você não vai acreditar",
+    "Ep. ",
+    "Parte "
+  ],
+  "outliers": [
+    {
+      "rank": 1,
+      "pillar": "e_se_ciencia",
+      "title": "o oceano é muito mais fundo que você imagina 😱 #curiosidades #oceano #shorts #exploração",
+      "cleanTitleChars": 45,
+      "url": "https://www.youtube.com/shorts/DNBUTJoTcAI",
+      "channel": "@CauXcurioso",
+      "viewsDisplay": "7,4 mi",
+      "viewsApprox": 7400000,
+      "ageAtCollection": "há 3 sem.",
+      "visualHook": "Infográfico animado vertical com régua de profundidade à esquerda, Titanic afundado e submarino amarelo, acompanhado de título grande na abertura ('PROFUNDIDADE DO MAR' / 'O TITANIC NO FUNDO DO MAR').",
+      "whyItWorks": "Escala visual progressiva impossível de ignorar nos 0-2s + curiosidade universal sobre profundidade extrema."
+    },
+    {
+      "rank": 2,
+      "pillar": "aviacao",
+      "title": "O QUARTO SECRETO dos aviões que os passageiros NUNCA veem! 😱 #curiosidades",
+      "cleanTitleChars": 58,
+      "url": "https://www.youtube.com/shorts/ITBaGpmhtIQ",
+      "channel": "@shortholmes",
+      "viewsDisplay": "2 mi",
+      "viewsApprox": 2000000,
+      "ageAtCollection": "há 1 mês",
+      "visualHook": "Cena interna de cabine de avião com tripulante em área restrita ao lado de assentos amarelos e placa de instrução.",
+      "whyItWorks": "Curiosidade de bastidor proibido ('QUARTO SECRETO' + 'NUNCA veem') em objeto familiar do cotidiano."
+    },
+    {
+      "rank": 3,
+      "pillar": "duelo_comparacao",
+      "title": "Os Comportamentos BIZARROS dos Hipopótamos! 🦛🤯 #curiosidades #shorts",
+      "cleanTitleChars": 44,
+      "url": "https://www.youtube.com/shorts/ekpi1arid7E",
+      "channel": "@InFocusprime",
+      "viewsDisplay": "1,7 mi",
+      "viewsApprox": 1700000,
+      "ageAtCollection": "há 1 dia",
+      "visualHook": "Filmagem subaquática de hipopótamo caminhando no fundo da água com legenda amarela gigante em negrito.",
+      "whyItWorks": "Quebra imediata de expectativa sobre um animal famoso + visual raro subaquático com legenda de altíssimo contraste."
+    },
+    {
+      "rank": 4,
+      "pillar": "e_se_ciencia",
+      "title": "E se você cortasse uma árvore do tamanho da Terra? 🌲🌍",
+      "cleanTitleChars": 50,
+      "url": "https://www.youtube.com/shorts/Lwq30-4D6MU",
+      "channel": "@mago.magodaia",
+      "viewsDisplay": "1,6 mi",
+      "viewsApprox": 1600000,
+      "ageAtCollection": "há 3 dias",
+      "visualHook": "Simulação 3D no espaço com árvore colossal saindo do planeta Terra sobre fundo preto e manchete gigante branco/amarelo ('ÁRVORE DO TAMANHO DA TERRA').",
+      "whyItWorks": "Pergunta 'E se...' absurda com contraste visual imediato no 1º frame e manchete de 4-5 palavras que trava o scroll."
+    },
+    {
+      "rank": 5,
+      "pillar": "aviacao",
+      "title": "✈️ Como um Avião de 200 Toneladas Voa Entenda o Segredo! 🤯 #shorts",
+      "cleanTitleChars": 54,
+      "url": "https://www.youtube.com/shorts/rquNBlTNKcY",
+      "channel": "@DscomplicandoMundo",
+      "viewsDisplay": "1,3 mi",
+      "viewsApprox": 1300000,
+      "ageAtCollection": "há 1 mês",
+      "visualHook": "Animação 3D estilizada em pista de aeroporto com legenda curta central de alto contraste.",
+      "whyItWorks": "Número concreto impressionante ('200 Toneladas') + explicação visual simples de um paradoxo físico cotidiano."
+    },
+    {
+      "rank": 6,
+      "pillar": "aviacao",
+      "title": "É ASSIM QUE AS COMISSÁRIAS ABREM AS PORTAS DOS AVIÕES!😳",
+      "cleanTitleChars": 54,
+      "url": "https://www.youtube.com/shorts/Qg8zGCox7PQ",
+      "channel": "@DhenyShortsBr",
+      "viewsDisplay": "1,2 mi",
+      "viewsApprox": 1200000,
+      "ageAtCollection": "há 2 sem.",
+      "visualHook": "Ação física imediata na pista mostrando comissária abrindo porta elevada da aeronave com palavra-chave destacada na legenda.",
+      "whyItWorks": "Demonstração direta de bastidor ('É ASSIM QUE...') sem rodeios; o movimento físico no 1º segundo segura a retenção."
+    },
+    {
+      "rank": 7,
+      "pillar": "corpo_cerebro",
+      "title": "NUNCA RETIRE SEU CÉREBRO DO LUGAR 😱🧠 #curiosidades #shorts",
+      "cleanTitleChars": 34,
+      "url": "https://www.youtube.com/shorts/lHH8ygJ5OU4",
+      "channel": "@CuriosidadesOFC2026",
+      "viewsDisplay": "835 mil",
+      "viewsApprox": 835000,
+      "ageAtCollection": "há 4 dias",
+      "visualHook": "Animação 3D de personagem segurando cérebro brilhante sobre fundo azul vibrante com legenda branca gigante e contorno preto.",
+      "whyItWorks": "Imperativo absurdo ('NUNCA...') que ativa curiosidade instantânea + imagem 3D de foco único."
+    },
+    {
+      "rank": 8,
+      "pillar": "duelo_comparacao",
+      "title": "Ricochete Letal? 😱#shorts",
+      "cleanTitleChars": 16,
+      "url": "https://www.youtube.com/shorts/8Xuy-JfIOJ8",
+      "channel": "@MistériosTribo",
+      "viewsDisplay": "652 mil",
+      "viewsApprox": 652000,
+      "ageAtCollection": "há 1 mês",
+      "visualHook": "Simulação 3D de física (declarada como conteúdo gerado por IA) em grade azul de teste com impacto imediato.",
+      "whyItWorks": "Título ultracurto de 2 palavras + simulação física visual que prende o olhar até ver o desfecho."
+    },
+    {
+      "rank": 9,
+      "pillar": "corpo_cerebro",
+      "title": "Você vai sentir DOIS narizes… testa aí 😳 #curiosidades #corpohumano #shorts",
+      "cleanTitleChars": 39,
+      "url": "https://www.youtube.com/shorts/Trkk4lSEQbU",
+      "channel": "@SeraQueAguenta",
+      "viewsDisplay": "369 mil",
+      "viewsApprox": 369000,
+      "ageAtCollection": "há 5 dias",
+      "visualHook": "Ilustração 2D minimalista de rosto com dois narizes e selo vermelho de destaque ('DOIS!') no topo.",
+      "whyItWorks": "Desafio interativo ('testa aí') faz o espectador pausar/rever (retenção >100%) e comentar se funcionou."
+    },
+    {
+      "rank": 10,
+      "pillar": "corpo_cerebro",
+      "title": "O cérebro criou o próprio nome🤯 #shorts",
+      "cleanTitleChars": 31,
+      "url": "https://www.youtube.com/shorts/TR08R_M75aM",
+      "channel": "@frxjolaoficial",
+      "viewsDisplay": "236 mil",
+      "viewsApprox": 236000,
+      "ageAtCollection": "há 1 mês",
+      "visualHook": "Close direto com iluminação contrastada roxo/ciano e legenda branca em negrito centralizada.",
+      "whyItWorks": "Paradoxo filosófico/científico em 5 palavras que gera comentário instantâneo e compartilhamento."
+    }
+  ]
+}

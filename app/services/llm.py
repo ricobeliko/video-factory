@@ -9,7 +9,7 @@ import tempfile
 import time
 from datetime import datetime
 from time import perf_counter
-from typing import Any, List
+from typing import Any, List, Optional
 
 from loguru import logger
 from openai import AzureOpenAI, OpenAI
@@ -896,6 +896,11 @@ def build_script_prompt(
     narrative_structure: str = "",
     topic_brief: str = "",
     web_search: bool = False,
+    short_growth_mode: bool = False,
+    target_duration_seconds: Optional[int] = None,
+    outliers_file: Optional[str] = None,
+    profile_slug: Optional[str] = None,
+    profile_id: Optional[str] = None,
 ) -> str:
     paragraph_number = _normalize_script_paragraph_number(paragraph_number)
     video_script_prompt = _limit_script_text(
@@ -954,6 +959,18 @@ def build_script_prompt(
             "- use somente fatos encontrados na pesquisa; se algo não estiver confirmado por fonte, diga 'segundo relatos' ou omita; nunca apresente rumor como fato confirmado; nunca invente datas, números, nomes ou imagens."
         )
 
+    if short_growth_mode:
+        from app.services import short_growth
+        outliers_data = short_growth.load_channel_outliers(
+            outliers_file=outliers_file,
+            profile_slug=profile_slug,
+            profile_id=profile_id,
+        )
+        prompt += "\n\n" + short_growth.build_script_growth_instructions(
+            outliers_data=outliers_data,
+            target_duration_seconds=target_duration_seconds,
+        )
+
     if video_script_prompt:
         prompt += f"""
 
@@ -975,6 +992,11 @@ def generate_script(
     narrative_structure: str = "",
     topic_brief: str = "",
     web_search: bool = False,
+    short_growth_mode: bool = False,
+    target_duration_seconds: Optional[int] = None,
+    outliers_file: Optional[str] = None,
+    profile_slug: Optional[str] = None,
+    profile_id: Optional[str] = None,
 ) -> str:
     paragraph_number = _normalize_script_paragraph_number(paragraph_number)
     video_script_prompt = _limit_script_text(
@@ -993,6 +1015,11 @@ def generate_script(
         narrative_structure=narrative_structure,
         topic_brief=topic_brief,
         web_search=bool(web_search),
+        short_growth_mode=bool(short_growth_mode),
+        target_duration_seconds=target_duration_seconds,
+        outliers_file=outliers_file,
+        profile_slug=profile_slug,
+        profile_id=profile_id,
     )
     final_script = ""
     logger.info(
@@ -1000,7 +1027,8 @@ def generate_script(
         f"subject={video_subject}, paragraph_number={paragraph_number}, "
         f"has_custom_prompt={bool(video_script_prompt.strip())}, "
         f"has_custom_system_prompt={bool(custom_system_prompt.strip())}, "
-        f"web_search={bool(web_search)}"
+        f"web_search={bool(web_search)}, "
+        f"short_growth_mode={bool(short_growth_mode)}"
     )
 
     def format_response(response):
@@ -1317,6 +1345,10 @@ def build_social_metadata_prompt(
     video_script: str = "",
     language: str = DEFAULT_SOCIAL_LANGUAGE,
     platform: str = DEFAULT_SOCIAL_PLATFORM,
+    short_growth_mode: bool = False,
+    outliers_file: Optional[str] = None,
+    profile_slug: Optional[str] = None,
+    profile_id: Optional[str] = None,
 ) -> str:
     video_subject = _limit_social_text(
         video_subject, MAX_SOCIAL_SUBJECT_LENGTH, "video_subject"
@@ -1353,6 +1385,14 @@ Write engaging publishing metadata for a short video that will be posted on {lab
 ### Video Script
 {video_script}
 """.strip()
+    if short_growth_mode:
+        from app.services import short_growth
+        outliers_data = short_growth.load_channel_outliers(
+            outliers_file=outliers_file,
+            profile_slug=profile_slug,
+            profile_id=profile_id,
+        )
+        prompt += short_growth.build_metadata_growth_instructions(outliers_data=outliers_data)
     return prompt
 
 
@@ -1406,6 +1446,10 @@ def generate_social_metadata(
     video_script: str = "",
     language: str = DEFAULT_SOCIAL_LANGUAGE,
     platform: str = DEFAULT_SOCIAL_PLATFORM,
+    short_growth_mode: bool = False,
+    outliers_file: Optional[str] = None,
+    profile_slug: Optional[str] = None,
+    profile_id: Optional[str] = None,
 ) -> dict:
     """
     生成短视频发布文案元数据。
@@ -1427,8 +1471,15 @@ def generate_social_metadata(
         video_script=video_script,
         language=language,
         platform=platform,
+        short_growth_mode=bool(short_growth_mode),
+        outliers_file=outliers_file,
+        profile_slug=profile_slug,
+        profile_id=profile_id,
     )
-    logger.info(f"generating social metadata: platform={platform}, language={language}")
+    logger.info(
+        f"generating social metadata: platform={platform}, language={language}, "
+        f"short_growth_mode={bool(short_growth_mode)}"
+    )
 
     response = ""
     for i in range(_max_retries):
@@ -1438,6 +1489,13 @@ def generate_social_metadata(
                 logger.error(f"failed to generate social metadata: {response}")
                 break
             metadata = _parse_social_metadata(response, platform)
+            if short_growth_mode:
+                from app.services import short_growth
+                metadata["title"] = short_growth.sanitize_growth_title(
+                    metadata.get("title", ""),
+                    fallback_subject=video_subject,
+                    max_chars=58,
+                )
             logger.success(f"completed: \n{metadata}")
             return metadata
         except Exception as e:
@@ -1449,7 +1507,15 @@ def generate_social_metadata(
             )
 
     logger.warning("falling back to heuristic social metadata")
-    return _fallback_social_metadata(video_subject, video_script, platform)
+    fallback = _fallback_social_metadata(video_subject, video_script, platform)
+    if short_growth_mode:
+        from app.services import short_growth
+        fallback["title"] = short_growth.sanitize_growth_title(
+            fallback.get("title", ""),
+            fallback_subject=video_subject,
+            max_chars=58,
+        )
+    return fallback
 
 
 if __name__ == "__main__":

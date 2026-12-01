@@ -1420,6 +1420,8 @@ class PostForMeClient:
         tags: Optional[List[str]] = None,
         contains_synthetic_media: bool = True,
         description: Optional[str] = None,
+        category_id: Optional[str] = None,
+        default_language: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Cria um novo post na Post for Me respeitando o contrato oficial."""
         clean_privacy = str(privacy_status or "").lower().strip()
@@ -1441,6 +1443,12 @@ class PostForMeClient:
 
         if tags:
             yt_cfg["tags"] = [str(t) for t in tags]
+
+        if category_id and str(category_id).strip():
+            yt_cfg["category_id"] = str(category_id).strip()
+
+        if default_language and str(default_language).strip():
+            yt_cfg["default_language"] = str(default_language).strip()
 
         payload = {
             "caption": caption,
@@ -1542,6 +1550,8 @@ class PostForMeClient:
         timeout_sec: int = 120,
         poll_interval_sec: float = 2.0,
         db_path: Optional[str] = None,
+        category_id: Optional[str] = None,
+        default_language: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Fluxo completo de publicação no YouTube via Post for Me com proteção de idempotência."""
         # 0. Guard JIT pré-provider (Camada 3 - V16.4.2B)
@@ -1835,6 +1845,8 @@ class PostForMeClient:
                         made_for_kids=made_for_kids,
                         tags=tags,
                         contains_synthetic_media=contains_synthetic_media,
+                        category_id=category_id,
+                        default_language=default_language,
                     )
                     post_id = str(new_post.get("id"))
                     logger.info(f"[POST_FOR_ME] Nova tentativa criada com sucesso. post_id: {post_id}")

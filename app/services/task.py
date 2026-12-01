@@ -319,7 +319,7 @@ def generate_script(task_id, params):
     logger.info("\n\n## generating video script")
     video_script = params.video_script.strip()
     if not video_script:
-        video_script = llm.generate_script(
+        script_kwargs = dict(
             video_subject=params.video_subject,
             language=params.video_language,
             paragraph_number=params.paragraph_number,
@@ -330,6 +330,12 @@ def generate_script(task_id, params):
             topic_brief=getattr(params, "topic_brief", None),
             web_search=bool(getattr(params, "web_search", False)),
         )
+        if bool(getattr(params, "short_growth_mode", False)):
+            script_kwargs["short_growth_mode"] = True
+            script_kwargs["target_duration_seconds"] = getattr(params, "target_duration_seconds", None)
+            script_kwargs["outliers_file"] = getattr(params, "outliers_file", None)
+            script_kwargs["profile_id"] = getattr(params, "profile_id", None)
+        video_script = llm.generate_script(**script_kwargs)
     else:
         logger.debug(f"video script: \n{video_script}")
 
@@ -2358,12 +2364,27 @@ def publish_task(
             or (params_data.get("video_language") if isinstance(params_data, dict) else "")
             or ""
         )
-        metadata = llm.generate_social_metadata(
+        is_short_growth = bool(
+            getattr(params_data, "short_growth_mode", False)
+            if not isinstance(params_data, dict)
+            else params_data.get("short_growth_mode", False)
+        )
+        growth_outliers_file = (
+            getattr(params_data, "outliers_file", None)
+            if not isinstance(params_data, dict)
+            else params_data.get("outliers_file")
+        )
+        meta_kwargs = dict(
             video_subject=subject,
             video_script=video_script,
             language=video_lang or "",
             platform=social_platform,
         )
+        if is_short_growth:
+            meta_kwargs["short_growth_mode"] = True
+            meta_kwargs["outliers_file"] = growth_outliers_file
+            meta_kwargs["profile_id"] = task_profile_id
+        metadata = llm.generate_social_metadata(**meta_kwargs)
         if has_youtube:
             effective_youtube_privacy = (
                 youtube_privacy_status
@@ -2439,7 +2460,7 @@ def publish_task(
                             first_ext_url = yt_url
                     else:
 
-                        yt_res = youtube_publisher.publish_youtube_video(
+                        yt_pub_kwargs = dict(
                             video_path=video_path,
                             title=metadata.get("title", subject),
                             caption=metadata.get("caption", post_title),
@@ -2452,6 +2473,10 @@ def publish_task(
                             external_profile_name=external_profile_name,
                             db_path=db_path,
                         )
+                        if is_short_growth:
+                            yt_pub_kwargs["default_language"] = (video_lang or "pt-BR").strip() or "pt-BR"
+                            yt_pub_kwargs["category_id"] = "27"
+                        yt_res = youtube_publisher.publish_youtube_video(**yt_pub_kwargs)
                         yt_success = bool(yt_res.get("success"))
                         yt_post_id = yt_res.get("external_id")
                         yt_url = yt_res.get("external_url")

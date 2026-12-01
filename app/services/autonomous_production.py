@@ -2403,6 +2403,11 @@ def discover_candidate_topic(
     db_path: Optional[str] = None,
     topic_brief: Optional[str] = None,
     web_search: bool = False,
+    short_growth_mode: bool = False,
+    target_duration_seconds: Optional[int] = None,
+    outliers_file: Optional[str] = None,
+    profile_slug: Optional[str] = None,
+    profile_id: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
     """Obtém o melhor candidato a novo tema a partir do Trend Radar ou Content Strategy.
 
@@ -2445,13 +2450,20 @@ def discover_candidate_topic(
     # 3. Fallback: Autopilot Idea Generator
     try:
         from app.services import autopilot, llm
-        ideas = autopilot.generate_ideas(
-            niche=niche,
-            count=10,
-            language=language,
-            topic_brief=topic_brief,
-            web_search=bool(web_search),
-        )
+        ideas_kwargs: Dict[str, Any] = {
+            "niche": niche,
+            "count": 10,
+            "language": language,
+            "topic_brief": topic_brief,
+            "web_search": bool(web_search),
+        }
+        if short_growth_mode:
+            ideas_kwargs["short_growth_mode"] = True
+            ideas_kwargs["target_duration_seconds"] = target_duration_seconds
+            ideas_kwargs["outliers_file"] = outliers_file
+            ideas_kwargs["profile_slug"] = profile_slug
+            ideas_kwargs["profile_id"] = profile_id
+        ideas = autopilot.generate_ideas(**ideas_kwargs)
         for idea in ideas:
             if not is_topic_duplicate(idea, existing_topics):
                 return {
@@ -2875,6 +2887,9 @@ def build_autonomous_video_params(
         const.STRUCTURE_QUIZ_PAPER,
     )
     resolved_web_search = False if is_quiz_fmt else bool(ctx.get("web_search", False))
+    resolved_short_growth = False if is_quiz_fmt else bool(ctx.get("short_growth_mode", False))
+    resolved_target_duration = None if is_quiz_fmt else ctx.get("target_duration_seconds")
+    resolved_outliers_file = None if is_quiz_fmt else (ctx.get("outliers_file") or None)
 
     params = VideoParams(
         video_subject=topic,
@@ -2887,6 +2902,9 @@ def build_autonomous_video_params(
         num_questions=resolved_num_questions,
         topic_brief=ctx.get("topic_brief") or None,
         web_search=resolved_web_search,
+        short_growth_mode=resolved_short_growth,
+        target_duration_seconds=resolved_target_duration,
+        outliers_file=resolved_outliers_file,
         profile_id=assigned_profile_id,
         video_source=video_source,
         voice_name=resolved_voice_name,
@@ -4115,6 +4133,10 @@ def _run_autonomous_cycle(
             db_path=db_path,
             topic_brief=probe_params.topic_brief,
             web_search=bool(getattr(probe_params, "web_search", False)),
+            short_growth_mode=bool(getattr(probe_params, "short_growth_mode", False)),
+            target_duration_seconds=getattr(probe_params, "target_duration_seconds", None),
+            outliers_file=getattr(probe_params, "outliers_file", None),
+            profile_id=target_profile_id,
         )
     except llm_service.WebResearchUnavailableError as web_err:
         msg = (

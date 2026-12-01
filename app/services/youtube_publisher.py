@@ -68,6 +68,8 @@ def publish_youtube_video(
     contains_synthetic_media: bool = True,
     external_profile_name: Optional[str] = None,
     db_path: Optional[str] = None,
+    category_id: Optional[str] = None,
+    default_language: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Publica um vídeo no YouTube utilizando o provider atualmente selecionado.
     
@@ -116,7 +118,7 @@ def publish_youtube_video(
             profile_id=profile_id,
             db_path=db_path,
         )
-        return client.publish_video(
+        pfm_kwargs: Dict[str, Any] = dict(
             video_path=video_path,
             title=title,
             caption=caption,
@@ -129,6 +131,11 @@ def publish_youtube_video(
             profile_id=profile_id,
             db_path=db_path,
         )
+        if category_id:
+            pfm_kwargs["category_id"] = category_id
+        if default_language:
+            pfm_kwargs["default_language"] = default_language
+        return client.publish_video(**pfm_kwargs)
 
     elif provider == PROVIDER_UPLOAD_POST:
         effective_privacy = (

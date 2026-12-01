@@ -70,13 +70,13 @@
     "Encerrar sem loop nem pergunta-isca (gera 0 comentários)."
   ],
   "yppMonetizationAlerts": [
-    "Os 4 maiores Shorts históricos do canal (mar-abr/2024: 13.187, 7.562, 4.005 e 2.200 views) são '#edit #funny' de clipes de terceiros (bolo, basquete, F1). Isso representa risco ALTO de reprovação por Reused Content na revisão humana do YPP — revisar com o operador antes de solicitar monetização.",
+    "CONCLUÍDO (2026-11-30): Todos os 30 Shorts públicos de 2024 ('#edit #funny' de clipes de terceiros) foram alterados para Privado no YouTube Studio (0 excluídos; 0 vídeos de 2026 tocados; 0 vídeos públicos de 2024 restantes). Notificação de elegibilidade YPP ativada em /monetization/overview (141/500 inscritos, 3/3 uploads 90d, 7,4 mil views qualificadas Shorts 90d).",
     "Manter 100% da produção nova estritamente autoral, factual e com declaração de Uso de IA = Sim."
   ],
   "weeklyLog": [
     {
       "date": "2026-11-30",
-      "notes": "Baseline inicial capturada no Studio + 10 outliers BR coletados. Próxima auditoria prevista: 2026-12-07."
+      "notes": "Baseline inicial capturada no Studio + 10 outliers BR coletados + 30 Shorts públicos de 2024 privados (blindagem YPP) + notificação YPP ativada + Etapa 3 implementada (short_growth_mode opt-in por canal). Próxima auditoria prevista: 2026-12-07."
     }
   ]
 }

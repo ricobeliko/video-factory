@@ -48,6 +48,9 @@ DEFAULT_FLOW_PREMIUM_SCENES_PER_SHORT = 6
 class EditorialSettings(BaseModel):
     topic_brief: Optional[str] = None
     web_search: bool = False
+    short_growth_mode: bool = False
+    target_duration_seconds: Optional[int] = None
+    outliers_file: Optional[str] = None
     content_style: Optional[str] = None
     video_format: Optional[str] = None
     narrative_structure: Optional[str] = None
@@ -61,6 +64,8 @@ class EditorialSettings(BaseModel):
             return data
         if data.get("web_search") is None:
             data["web_search"] = False
+        if data.get("short_growth_mode") is None:
+            data["short_growth_mode"] = False
         if data.get("content_style") and not data.get("narrative_structure"):
             data["narrative_structure"] = data["content_style"]
         if str(data.get("closing_type") or "").strip().lower() == "comments":
@@ -1381,6 +1386,34 @@ def update_profile_editorial_settings(
             raise ValueError("Pesquisa na web não se aplica a canais de Quiz.")
         current_settings.editorial.web_search = raw_ws
 
+    if "short_growth_mode" in editorial_data:
+        raw_sg = editorial_data["short_growth_mode"]
+        if not isinstance(raw_sg, bool):
+            raise ValueError(f"Campo 'short_growth_mode' deve ser booleano (recebido: {raw_sg!r}).")
+        if raw_sg and is_quiz_profile(clean_id, db_path=db_path):
+            raise ValueError("Modo de crescimento de Shorts não se aplica a canais de Quiz.")
+        current_settings.editorial.short_growth_mode = raw_sg
+
+    if "target_duration_seconds" in editorial_data:
+        raw_dur = editorial_data["target_duration_seconds"]
+        if raw_dur is None:
+            current_settings.editorial.target_duration_seconds = None
+        elif isinstance(raw_dur, bool) or not isinstance(raw_dur, int):
+            raise ValueError(f"Campo 'target_duration_seconds' deve ser inteiro entre 20 e 120 (recebido: {raw_dur!r}).")
+        elif raw_dur < 20 or raw_dur > 120:
+            raise ValueError(f"Campo 'target_duration_seconds' fora do intervalo permitido 20..120 (recebido: {raw_dur}).")
+        else:
+            current_settings.editorial.target_duration_seconds = raw_dur
+
+    if "outliers_file" in editorial_data:
+        raw_of = editorial_data["outliers_file"]
+        if raw_of is None or str(raw_of).strip() == "":
+            current_settings.editorial.outliers_file = None
+        elif not isinstance(raw_of, str):
+            raise ValueError(f"Campo 'outliers_file' deve ser string ou nulo (recebido: {raw_of!r}).")
+        else:
+            current_settings.editorial.outliers_file = raw_of.strip()
+
     update_profile_settings(clean_id, current_settings, db_path=db_path)
     return current_settings.editorial
 
@@ -1961,6 +1994,9 @@ def get_generation_profile_context(
         "growth_mode": profile.get("growth_mode") or fallback_growth,
         "topic_brief": settings.editorial.topic_brief or "",
         "web_search": bool(settings.editorial.web_search),
+        "short_growth_mode": False if resolved_format in (const.VIDEO_FORMAT_QUIZ_DILEMMA, const.VIDEO_FORMAT_QUIZ_PAPER) else bool(settings.editorial.short_growth_mode),
+        "target_duration_seconds": settings.editorial.target_duration_seconds,
+        "outliers_file": settings.editorial.outliers_file or None,
         "content_style": settings.editorial.content_style or "",
         "video_format": resolved_format,
         "narrative_structure": resolved_narrative,

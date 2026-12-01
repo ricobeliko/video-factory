@@ -1769,6 +1769,40 @@ def _convert_subtitles_to_ass(
             # two_thirds e custom não devem ser convertidos para ASS
             return False
 
+        from app.services import short_growth
+        hook_cover_text = short_growth.resolve_hook_cover_text(params)
+        hook_style_line = ""
+        hook_dialogue_line = ""
+        if hook_cover_text:
+            hook_font_size = (
+                max(64, int(video_height * 0.052))
+                if video_height > video_width
+                else max(56, int(video_height * 0.085))
+            )
+            hook_margin_v = (
+                max(40, int(video_height * 0.14))
+                if video_height > video_width
+                else max(30, int(video_height * 0.10))
+            )
+            hook_outline = max(6, outline + 4)
+            # Amarelo #FFE600 em ASS (BGR) = &H0000E6FF&, negrito (-1), alinhamento 8 (topo central seguro)
+            hook_style_line = (
+                f"\nStyle: HookCover,{font_family},{hook_font_size},&H0000E6FF&,&H000000FF,"
+                f"&H00000000&,&H80000000&,-1,0,0,0,100,100,0,0,1,{hook_outline},2,8,40,40,{hook_margin_v},1"
+            )
+            try:
+                hook_wrapped, _ = wrap_text(
+                    hook_cover_text,
+                    max_width=int(video_width * 0.86),
+                    font=wrap_font,
+                    fontsize=hook_font_size,
+                )
+            except Exception:
+                hook_wrapped = hook_cover_text
+            hook_text_ass = hook_wrapped.replace(chr(10), r"\N")
+            hook_end_ass = _srt_timestamp_to_ass("00:00:01,600")
+            hook_dialogue_line = f"Dialogue: 1,0:00:00.00,{hook_end_ass},HookCover,,0,0,0,,{hook_text_ass}"
+
         header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {video_width}
@@ -1777,7 +1811,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,{font_family},{font_size},{primary_color},&H000000FF,{outline_color},&H00000000,0,0,0,0,100,100,0,0,1,{outline},0,{alignment},20,20,{margin_v},1
+Style: Default,{font_family},{font_size},{primary_color},&H000000FF,{outline_color},&H00000000,0,0,0,0,100,100,0,0,1,{outline},0,{alignment},20,20,{margin_v},1{hook_style_line}
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -1785,6 +1819,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         # V16.5.1: Em vídeos verticais (Shorts/TikTok), margem horizontal de 85% evita sobreposição dos botões de ação na lateral direita
         max_width = int(video_width * 0.85) if video_height > video_width else int(video_width * 0.9)
         dialogue_lines = []
+        if hook_dialogue_line:
+            dialogue_lines.append(hook_dialogue_line)
         for _idx, times_str, text_item in subtitles:
             if "-->" not in times_str:
                 continue
@@ -2684,6 +2720,51 @@ def generate_video(
             for item in sub.subtitles:
                 clip = create_text_clip(subtitle_item=item)
                 text_clips.append(clip)
+
+        from app.services import short_growth
+        hook_cover_text = short_growth.resolve_hook_cover_text(params)
+        if hook_cover_text:
+            try:
+                hook_font_size = (
+                    max(64, int(video_height * 0.052))
+                    if video_height > video_width
+                    else max(56, int(video_height * 0.085))
+                )
+                hook_margin_v = (
+                    max(40, int(video_height * 0.14))
+                    if video_height > video_width
+                    else max(30, int(video_height * 0.10))
+                )
+                hook_dur = min(
+                    short_growth.DEFAULT_HOOK_COVER_DURATION_SECONDS,
+                    float(
+                        getattr(source_video_clip, "duration", short_growth.DEFAULT_HOOK_COVER_DURATION_SECONDS)
+                        or short_growth.DEFAULT_HOOK_COVER_DURATION_SECONDS
+                    ),
+                )
+                hook_wrapped, _ = wrap_text(
+                    hook_cover_text,
+                    max_width=int(video_width * 0.86),
+                    font=font_path or "Arial",
+                    fontsize=hook_font_size,
+                )
+                hook_clip = (
+                    TextClip(
+                        text=hook_wrapped,
+                        font=font_path,
+                        font_size=hook_font_size,
+                        color="#FFE600",
+                        stroke_color="#000000",
+                        stroke_width=max(5, int((params.stroke_width or 2.0) * 3)),
+                        text_align="center",
+                    )
+                    .with_start(0.0)
+                    .with_duration(hook_dur)
+                    .with_position(("center", hook_margin_v))
+                )
+                text_clips.append(hook_clip)
+            except Exception as hook_exc:
+                logger.warning(f"[SHORT_GROWTH] Falha ao compor Frame-Capa no fallback MoviePy: {hook_exc}")
 
         # Composição Z-Order: 1. B-roll (base), 2. Presenter Overlay, 3. Subtitles
         if presenter_clips or text_clips:

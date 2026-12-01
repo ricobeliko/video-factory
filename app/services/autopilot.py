@@ -77,6 +77,11 @@ def build_ideas_prompt(
     language: str = "",
     topic_brief: Optional[str] = None,
     web_search: bool = False,
+    short_growth_mode: bool = False,
+    target_duration_seconds: Optional[int] = None,
+    outliers_file: Optional[str] = None,
+    profile_slug: Optional[str] = None,
+    profile_id: Optional[str] = None,
 ) -> str:
     """Constrói o prompt curto para geração de ideias em uma única chamada ao LLM."""
     count = max(MIN_IDEAS_COUNT, min(MAX_IDEAS_COUNT, int(count)))
@@ -124,6 +129,17 @@ Regras obrigatórias:
                 "- Priorize ideias sobre notícias e fatos recentes verificáveis relacionados ao nicho e à diretriz editorial.\n"
                 "- Regra factual: use somente fatos encontrados na pesquisa; se algo não estiver confirmado por fonte, diga 'segundo relatos' ou omita; nunca apresente rumor como fato confirmado; nunca invente datas, números, nomes ou imagens."
             )
+        if short_growth_mode:
+            from app.services import short_growth
+            outliers_data = short_growth.load_channel_outliers(
+                outliers_file=outliers_file,
+                profile_slug=profile_slug,
+                profile_id=profile_id,
+            )
+            prompt += "\n\n" + short_growth.build_ideas_growth_instructions(
+                outliers_data=outliers_data,
+                target_duration_seconds=target_duration_seconds,
+            )
         return prompt
 
     prompt = f"""You are an expert short-form viral content creator (Shorts, TikTok, Reels).
@@ -163,6 +179,11 @@ def generate_ideas(
     app_config: Optional[Any] = None,
     topic_brief: Optional[str] = None,
     web_search: bool = False,
+    short_growth_mode: bool = False,
+    target_duration_seconds: Optional[int] = None,
+    outliers_file: Optional[str] = None,
+    profile_slug: Optional[str] = None,
+    profile_id: Optional[str] = None,
 ) -> List[str]:
     """Gera ideias de temas usando o LLM configurado, deduplica e retorna a lista."""
     niche = (niche or "").strip()
@@ -176,10 +197,16 @@ def generate_ideas(
         language=language,
         topic_brief=topic_brief,
         web_search=bool(web_search),
+        short_growth_mode=bool(short_growth_mode),
+        target_duration_seconds=target_duration_seconds,
+        outliers_file=outliers_file,
+        profile_slug=profile_slug,
+        profile_id=profile_id,
     )
 
     logger.info(
-        f"[Autopilot] Generating {count} ideas for niche='{niche}', lang='{language}', web_search={bool(web_search)}"
+        f"[Autopilot] Generating {count} ideas for niche='{niche}', lang='{language}', "
+        f"web_search={bool(web_search)}, short_growth_mode={bool(short_growth_mode)}"
     )
     try:
         gen_kwargs: Dict[str, Any] = {"prompt": prompt, "app_config": app_config}
@@ -205,6 +232,9 @@ def generate_ideas(
     parsed_ideas = []
     for line in raw_lines:
         cleaned = _clean_idea_line(line)
+        if cleaned and short_growth_mode:
+            from app.services import short_growth
+            cleaned = short_growth.sanitize_growth_title(cleaned, max_chars=60)
         if cleaned:
             parsed_ideas.append(cleaned)
 

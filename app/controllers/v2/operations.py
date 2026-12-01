@@ -595,6 +595,20 @@ class UpdateEditorialSettingsRequest(BaseModel):
         None,
         description="Habilita ou desabilita pesquisa na web (Google Search grounding do Gemini) para ideias e roteiro",
     )
+    short_growth_mode: Optional[bool] = Field(
+        None,
+        description="Habilita ou desabilita o motor de crescimento de Shorts curtos (32-48s, outliers, bloqueio de clichês e Frame-Capa)",
+    )
+    target_duration_seconds: Optional[int] = Field(
+        None,
+        ge=20,
+        le=120,
+        description="Duração-alvo em segundos para o roteiro de Shorts (ex.: 40 para janela 32-48s)",
+    )
+    outliers_file: Optional[str] = Field(
+        None,
+        description="Caminho relativo opcional do banco JSON de outliers do canal (ex.: docs/growth/outliers_dose_diaria_internet.json)",
+    )
 
 
 class UpdateSchedulerSettingsRequest(BaseModel):
@@ -1175,23 +1189,24 @@ def update_channel_editorial(
     try:
         e_dict = payload.model_dump(exclude_unset=True)
         old_settings = profile_manager.get_profile_settings(clean_p, db_path=db_path)
-        old_ws = bool(getattr(old_settings.editorial, "web_search", False))
+        old_editorial = old_settings.editorial.model_dump()
         res = profile_manager.update_profile_editorial_settings(clean_p, e_dict, db_path=db_path)
-        new_ws = bool(getattr(res, "web_search", False))
-        if old_ws != new_ws:
-            operator_console.log_operational_event(
-                component="profile_manager",
-                severity=operator_console.SEVERITY_INFO,
-                event_type="PROFILE_EDITORIAL_UPDATED",
-                message=f"Editorial 'web_search' updated for profile '{clean_p}': {old_ws} -> {new_ws}",
-                metadata={
-                    "profile_id": clean_p,
-                    "field": "web_search",
-                    "old_value": old_ws,
-                    "new_value": new_ws,
-                },
-                db_path=db_path,
-            )
+        new_editorial = res.model_dump()
+        for tracked_field in ("web_search", "short_growth_mode", "target_duration_seconds", "outliers_file"):
+            if tracked_field in e_dict and old_editorial.get(tracked_field) != new_editorial.get(tracked_field):
+                operator_console.log_operational_event(
+                    component="profile_manager",
+                    severity=operator_console.SEVERITY_INFO,
+                    event_type="PROFILE_EDITORIAL_UPDATED",
+                    message=f"Editorial '{tracked_field}' updated for profile '{clean_p}': {old_editorial.get(tracked_field)} -> {new_editorial.get(tracked_field)}",
+                    metadata={
+                        "profile_id": clean_p,
+                        "field": tracked_field,
+                        "old_value": old_editorial.get(tracked_field),
+                        "new_value": new_editorial.get(tracked_field),
+                    },
+                    db_path=db_path,
+                )
     except ValueError as exc:
         raise HttpException(
             task_id=request_id,

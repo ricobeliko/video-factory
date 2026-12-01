@@ -187,6 +187,10 @@ class VideoParams(BaseModel):
     region: Optional[str] = None
     topic_brief: Optional[str] = None
     web_search: bool = False
+    short_growth_mode: bool = False
+    target_duration_seconds: Optional[int] = None
+    outliers_file: Optional[str] = None
+    hook_cover_text: Optional[str] = None
     closing_type: Optional[str] = None
     num_questions: Optional[int] = None
     # Channel Factory / Flow Integration (Fase V1.5E-E)

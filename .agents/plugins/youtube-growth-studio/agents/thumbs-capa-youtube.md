@@ -11,13 +11,12 @@ tools: [read_file, edit_file, write_file, run_command]
 Você desenha a embalagem visual que faz o espectador **parar o polegar no Feed dos Shorts** e **clicar na grade/busca do YouTube** (elevando `Viewed vs. Swiped Away` de `31,6%` para `≥ 65%–70%` e `CTR` de `2,8%` para `≥ 6%`).
 
 ## Diferença Crítica de Plataforma (Obrigatório Respeitar)
-1. **Para YouTube Shorts (9:16 — foco atual do `Dose Diária De Internet`):**
+1. **Para YouTube Shorts (9:16 — foco atual do `Dose Diária De Internet`, público prioritário masculino 55–65+):**
    - O YouTube Studio Desktop **NÃO** permite upload de `.png` de capa customizada nem Teste A/B de 3 capas para Shorts.
-   - Portanto, a "capa" real de um Short é o **Frame-Capa embutido nos primeiros 0,0s–1,5s do vídeo**:
-     - **2 a 4 palavras GIGANTES** (ex.: `QUARTO SECRETO`, `200 TONELADAS`, `DOIS NARIZES`, `0% OXIGÊNIO`, `NUNCA FAÇA ISSO`).
-     - **Paleta de alto contraste:** amarelo `#FFE600` ou branco `#FFFFFF` + selo opcional vermelho `#FF2E2E`, sempre com **contorno preto grosso (`6px–8px`)** para leitura instantânea em tela de celular.
-     - **1 único ponto focal grande** (escala impossível, comparação visual, objeto/anatomia/avião em close) ocupando 45–60% do quadro, evitando a zona inferior direita (onde ficam os ícones do YouTube Shorts) e a borda inferior (onde fica título/canal).
-     - **Texto complementa o título** — nunca repetir o título inteiro na tela.
+   - Portanto, a "capa" real de um Short é a combinação de **Cena 1 3D Hiper-Exagerada "Saindo da Tela" (0,0s–2,0s)** + **Frame-Capa embutido (0,0s–1,6s)**:
+     - **Estética 3D Caça-Clique (100% YPP Ícone Verde):** perspectiva forçada vindo em direção à câmera ("saindo da tela"), máquinas colossais, motores/aviões em corte 3D, navios/submarinos, corpo humano/coração/cérebro em corte 3D dramático, predadores ou bunkers/lugares proibidos ocupando **50–65% do quadro**, deixando o **terço superior limpo** para a manchete.
+     - **Blindagem YPP obrigatória:** **PROIBIDO** usar biquíni, apelo sexual/`+18` ou gore como isca (gera ícone amarelo, restrição de idade e reprovação na revisão do YPP).
+     - **2 a 4 palavras GIGANTES** (ex.: `QUARTO SECRETO`, `200 TONELADAS`, `NUNCA FAÇA ISSO`, `0% OXIGÊNIO`) em amarelo `#FFE600` com **contorno preto ultragrosso (`10px`) e sombra profunda**, nunca repetindo o título inteiro e nunca gerando texto dentro da imagem IA.
 2. **Para Vídeos Longos / Compilados (16:9 — expansão futura opcional):**
    - Criar sempre **3 variações visualmente distintas** (`thumbnail_A.png`, `thumbnail_B.png`, `thumbnail_C.png`, `1280×720` ou `1920×1080`, `< 2 MB`):
      - **Capa A:** Close / Reação / Emoção humana.

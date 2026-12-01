@@ -229,8 +229,9 @@ def build_ideas_growth_instructions(
     lines: List[str] = [
         f"Motor de Crescimento Shorts & Monetização YPP (duração-alvo {bounds['min_seconds']}s-{bounds['max_seconds']}s):",
         "- Priorize títulos curtos de 25 a 55 caracteres com lacuna de curiosidade, bastidor oculto, número concreto, escala impossível, desafio interativo ou duelo direto.",
+        "- Pilares prioritários para público masculino adulto (55-65+ BR, alto RPM e alta retenção): (1) engenharia, máquinas colossais e aviação extrema, (2) corpo humano/coração/cérebro em 3D com ciência verificável, (3) predadores, natureza brutal e duelos extremos, (4) história oculta, militar, bunkers e lugares proibidos.",
         f"- PROIBIDO usar clichês desgastados ou numeração de episódio: {', '.join(blocked[:6])}.",
-        "- Conformidade YPP obrigatória: somente temas factuais verificáveis e 100% autorais (zero desinformação médica/perigosa, zero clickbait mentiroso, zero reciclagem de memes/edits).",
+        "- Conformidade YPP obrigatória: somente temas factuais verificáveis e 100% autorais (zero desinformação médica/perigosa, zero apelo sexual/+18/biquíni, zero clickbait mentiroso, zero reciclagem de memes/edits).",
     ]
     if formulas:
         lines.append("- Fórmulas validadas em outliers reais BR:")
@@ -253,9 +254,9 @@ def build_script_growth_instructions(
     lines: List[str] = [
         f"# Shorts Growth & YPP Contract ({bounds['min_seconds']}-{bounds['max_seconds']}s):",
         f"- Duração-alvo OBRIGATÓRIA: {bounds['min_seconds']} a {bounds['max_seconds']} segundos (teto absoluto {bounds['hard_cap_seconds']}s). Escreva um roteiro enxuto entre {bounds['min_words']} e {bounds['max_words']} palavras no máximo.",
-        "- Gancho imediato (0,0s a 1,5s): a PRIMEIRA frase deve abrir direto no paradoxo, número chocante, proibição ('NUNCA...') ou pergunta irresistível. ZERO saudações, ZERO 'Você sabia que...'.",
-        "- Ritmo visual e retenção: frases curtas, diretas e concretas (1 revelação real a cada 3-4 segundos), sem enrolação e sem repetição.",
-        "- Blindagem de monetização YouTube (YPP): entregue sempre explicação real, verificável e original; zero desinformação médica, zero alarmismo falso e zero linguagem sensacionalista enganosa.",
+        "- Gancho imediato (0,0s a 1,5s): a PRIMEIRA frase deve abrir direto no paradoxo, escala colossal, proibição ('NUNCA...') ou pergunta irresistível pensada para prender o público adulto masculino (55-65+) no 1º segundo. ZERO saudações, ZERO 'Você sabia que...'.",
+        "- Ritmo visual e retenção: frases curtas, diretas e concretas que induzam cenas 3D dramáticas de alto impacto (1 revelação real a cada 3-4 segundos), sem enrolação e sem repetição.",
+        "- Blindagem de monetização YouTube (YPP): entregue sempre explicação real, verificável e original; zero desinformação médica, zero apelo +18/sexual, zero alarmismo falso e zero linguagem sensacionalista enganosa.",
         "- Fechamento de alto engajamento: encerre com um corte limpo em loop OU com uma pergunta curta e polarizadora (1 frase) que incentive o público a comentar.",
     ]
     if formulas:
@@ -381,3 +382,44 @@ def resolve_hook_cover_text(params: Any) -> str:
 
     subject = str(getattr(params, "video_subject", "") or "").strip()
     return derive_hook_cover_text(subject)
+
+
+SHORT_GROWTH_VISUAL_HOOK_SUMMARY = (
+    "Hyper-realistic 3D cinematic pop-out style, extreme forced-perspective close-ups, "
+    "colossal scale, dramatic high-contrast lighting, saturated colors, single bold focal subject, "
+    "zero embedded text, strictly YouTube YPP advertiser-friendly."
+)
+
+
+def enhance_visual_style_brief(
+    base_brief: str = "",
+    short_growth_mode: bool = False,
+) -> str:
+    """Enriquece visual_style_brief com estética 3D de alto impacto somente quando opt-in."""
+    clean = str(base_brief or "").strip()
+    if not short_growth_mode:
+        return clean
+    if not clean:
+        return SHORT_GROWTH_VISUAL_HOOK_SUMMARY
+    if "pop-out" in clean.lower():
+        return clean
+    return f"{clean}. {SHORT_GROWTH_VISUAL_HOOK_SUMMARY}"
+
+
+def build_visual_hook_scene1_instructions() -> str:
+    """Diretriz de Cena 1 'Thumb Viva 3D Saindo da Tela' para o Visual Director (YPP Safe)."""
+    return (
+        "\n\nSPECIAL DIRECTIVE FOR SHORT GROWTH MODE (THUMB-STOPPER SCENE 1 — YPP SAFE):\n"
+        "- SCENE 1 (scene_index=1) IS THE LIVE THUMBNAIL / SCROLL-STOPPER (0.0s-2.0s): design it as an "
+        "exaggerated, hyper-realistic 3D pop-out composition with forced perspective lunging toward the camera "
+        "('coming out of the screen'), dramatic rim lighting, extreme depth of field, and vivid high contrast.\n"
+        "- TARGET AUDIENCE APPEAL (adult 55-65+ high-RPM curiosity): showcase colossal machinery, aircraft "
+        "cutaways, massive ships/oceans, dramatic 3D anatomical/heart/brain cross-sections, fierce predators, "
+        "or secret underground bunkers/historical mysteries with 1 single giant focal subject filling 50-65% of the frame.\n"
+        "- FRAME-COVER SAFE ZONE: keep the upper third of Scene 1 clean and uncluttered (dark sky, deep water, "
+        "or clean moody background) so our large yellow HookCover title overlays cleanly without covering the focal object.\n"
+        "- ZERO TEXT IN GENERATED IMAGE/VIDEO: NEVER render letters, numbers, labels, or watermarks inside the AI visuals.\n"
+        "- STRICT YOUTUBE MONETIZATION (YPP GREEN ICON): strictly advertiser-friendly — NO nudity, NO bikinis, "
+        "NO sexualized or +18 clickbait, NO graphic gore or medical shock imagery."
+    )
+

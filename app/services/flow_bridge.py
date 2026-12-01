@@ -86,7 +86,7 @@ def resolve_flow_materials_for_task(
     if not os.path.exists(manifest_path):
         os.makedirs(flow_dir, exist_ok=True)
         logger.info(f"[FLOW_BRIDGE] Criando novo manifesto Flow para task '{task_id}' em {flow_dir}...")
-        flow_workflow.prepare_project(
+        prep_kwargs: Dict[str, Any] = dict(
             script_text=video_script,
             project_name="flow",
             video_subject=params.video_subject,
@@ -98,6 +98,9 @@ def resolve_flow_materials_for_task(
             visual_style_brief=str(getattr(params, "visual_style_brief", "") or ""),
             scene_plan=scene_plan,
         )
+        if bool(getattr(params, "short_growth_mode", False)):
+            prep_kwargs["short_growth_mode"] = True
+        flow_workflow.prepare_project(**prep_kwargs)
         if not os.path.exists(manifest_path):
             raise FileNotFoundError(f"Falha ao criar manifest.json em {manifest_path}")
     else:

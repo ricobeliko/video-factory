@@ -62,7 +62,14 @@ Para aprovar o canal no **YouTube Partner Program (YPP)** sem tomar reprovação
    - `34s–46s`: Clímax + fecho em loop limpo ou pergunta curta polarizadora para gerar comentários.
 
 ### Texto Pronto de `topic_brief` (Referência para configurar no canal `Dose Diária De Internet`)
-> Shorts curtos de **32 a 48 segundos** (85 a 125 palavras em pt-BR, teto absoluto 52s) sobre curiosidades reais e verificáveis em 4 pilares: (1) bastidores e física da aviação, (2) segredos e testes rápidos do corpo e cérebro humano, (3) cenários "E se..." de escala extrema em ciência/espaço/oceanos e (4) duelos ou comportamentos extremos da natureza e física. Começar nos primeiros 1,5 segundos direto no conflito, paradoxo ou número impressionante — proibido saudações ou introduções lentas. Proibido usar clichês como "A verdade revelada", "A verdade vai te chocar" ou "A verdade que ninguém te conta". Entregar sempre explicação real e verificável (100% compatível com monetização YPP, sem desinformação ou alarmismo falso) e encerrar com corte seco em loop ou pergunta polarizadora curta que incentive comentários.
+> Shorts curtos de **32 a 48 segundos** (85 a 125 palavras em pt-BR, teto absoluto 52s) voltados ao público adulto masculino (55–65+ BR) sobre curiosidades reais e verificáveis em 4 pilares de alto RPM: (1) engenharia, máquinas colossais e bastidores/física da aviação, (2) corpo humano, coração e cérebro em 3D com explicação científica real, (3) predadores, natureza brutal e cenários "E se..." de escala extrema e (4) história oculta, militar, bunkers e lugares proibidos. Começar nos primeiros 1,5 segundos direto no conflito, escala colossal ou paradoxo — proibido saudações ou introduções lentas. Proibido usar clichês como "A verdade revelada", "A verdade vai te chocar" ou "A verdade que ninguém te conta", e proibido qualquer apelo +18/biquíni ou desinformação médica (100% compatível com ícone verde YPP). Encerrar com corte seco em loop ou pergunta polarizadora curta que incentive comentários.
+
+### Texto Pronto de `visual_style_brief` (Cena 1 "Thumb Viva 3D Saindo da Tela" — YPP Safe)
+> Estética 3D hiper-realista cinematográfica de impacto extremo, com Cena 1 em perspectiva forçada vindo em direção à câmera ("saindo da tela"), foco único gigante ocupando 50–65% do quadro (máquinas colossais, motores/aviões em corte 3D, navios, corpo humano/coração/cérebro 3D ou predadores/fenômenos extremos), terço superior limpo para o Frame-Capa amarelo, alto contraste saturado, ZERO texto gerado na imagem e estritamente seguro para monetização YPP (sem nudez, biquíni, +18 ou gore).
+
+### Como Ativar no PC Forte (PROD) em 2 Passos
+1. Atualizar o código no PC Forte rodando `.\scripts\update_production.ps1`.
+2. Na **Web UI V2** → aba **Sistema** → card **Dose Diária De Internet** → **Editar** → subseção **Editorial**: marcar **`Modo Shorts Curtos (Outliers + Frame-Capa) = SIM (Ativo)`**, definir **`Duração-alvo do Short = 40`** e clicar em **Salvar Alterações**.
 
 ---
 

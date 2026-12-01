@@ -34,7 +34,9 @@ Para cada Short proposto, entregue **nesta ordem**:
 
 ## Checklist Anti-Reprovação YPP (Bloquear se falhar)
 - [ ] Duração estimada entre **32s e 48s** (nunca > 52s).
+- [ ] Alinhado ao perfil prioritário do canal (**público adulto masculino 55–65+ BR**: engenharia/máquinas/aviação extrema, corpo/coração/cérebro 3D com rigor científico, natureza brutal/predadores e história oculta/bunkers/lugares proibidos).
+- [ ] Cena 1 pensada como **"Thumb Viva 3D saindo da tela"** (close exagerado de alto contraste, zero texto dentro da imagem IA).
 - [ ] Texto 100% original (não é paráfrase repetitiva de outro Short recente do canal).
-- [ ] Fato real e verificável (sem clickbait mentiroso nem alarmismo médico/perigoso).
+- [ ] Fato real e verificável (sem clickbait mentiroso, sem alarmismo médico/perigoso e **ZERO apelo sexual/+18/biquíni**).
 - [ ] Zero dependência de clipes de terceiros sem transformação autoral.
 - [ ] Sem clichês proibidos da lista de `winners_dose_diaria_internet.json`.

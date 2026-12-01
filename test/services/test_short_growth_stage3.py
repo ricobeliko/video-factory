@@ -312,6 +312,68 @@ class TestShortGrowthStage3(unittest.TestCase):
             self.assertEqual(yt_growth["category_id"], "27")
             self.assertEqual(yt_growth["default_language"], "pt-BR")
 
+    def test_9_visual_director_prompt_injects_3d_popout_scene1_only_when_enabled(self):
+        from app.services import visual_director
+
+        scenes = [
+            {
+                "scene_index": 1,
+                "narration": "Um avião de 200 toneladas consegue decolar por causa deste segredo.",
+                "current_visual_intent": "cinematic aircraft takeoff",
+                "current_search_terms": ["airplane turbine"],
+            }
+        ]
+        prompt_off = visual_director.build_director_prompt(
+            normalized_scenes=scenes,
+            video_subject="Como um avião de 200 toneladas voa?",
+            niche="curiosidades",
+            visual_style_brief="cinematic",
+            short_growth_mode=False,
+        )
+        self.assertNotIn("THUMB-STOPPER SCENE 1", prompt_off)
+        self.assertNotIn("coming out of the screen", prompt_off)
+
+        prompt_on = visual_director.build_director_prompt(
+            normalized_scenes=scenes,
+            video_subject="Como um avião de 200 toneladas voa?",
+            niche="curiosidades",
+            visual_style_brief="cinematic",
+            short_growth_mode=True,
+        )
+        self.assertIn("THUMB-STOPPER SCENE 1", prompt_on)
+        self.assertIn("coming out of the screen", prompt_on)
+        self.assertIn("55-65+", prompt_on)
+        self.assertIn("NO bikinis", prompt_on)
+        self.assertIn("pop-out", prompt_on)
+
+    def test_10_video_ass_hook_cover_uses_reinforced_thumb_styling(self):
+        srt_path = os.path.join(self._tmp.name, "sub_thumb.srt")
+        Path(srt_path).write_text(
+            "1\n00:00:00,000 --> 00:00:02,000\nLegenda normal.\n",
+            encoding="utf-8",
+        )
+        ass_path = os.path.join(self._tmp.name, "thumb.ass")
+        params_on = VideoParams(
+            video_subject="Como um avião de 200 toneladas voa?",
+            video_aspect=VideoAspect.portrait,
+            subtitle_enabled=True,
+            short_growth_mode=True,
+        )
+        ok = video._convert_subtitles_to_ass(
+            subtitle_path=srt_path,
+            ass_path=ass_path,
+            params=params_on,
+            video_width=1080,
+            video_height=1920,
+            font_path="",
+        )
+        self.assertTrue(ok)
+        content = Path(ass_path).read_text(encoding="utf-8")
+        # Em 1920p: font_size = int(1920 * 0.062) = 119, Outline >= 10, Shadow = 4
+        self.assertIn("Style: HookCover,", content)
+        self.assertIn(",119,&H0000E6FF&,", content)
+        self.assertIn(",1,10,4,8,", content)
+
 
 if __name__ == "__main__":
     unittest.main()

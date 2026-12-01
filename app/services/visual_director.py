@@ -280,11 +280,22 @@ def build_director_prompt(
     video_subject: str,
     niche: str = "",
     visual_style_brief: str = "",
+    short_growth_mode: bool = False,
 ) -> str:
+    effective_brief = visual_style_brief or "cinematic"
+    growth_directive = ""
+    if short_growth_mode:
+        from app.services import short_growth
+        effective_brief = short_growth.enhance_visual_style_brief(
+            visual_style_brief,
+            short_growth_mode=True,
+        )
+        growth_directive = short_growth.build_visual_hook_scene1_instructions()
+
     payload = {
         "video_subject": video_subject,
         "niche": niche or "general",
-        "visual_style_brief": visual_style_brief or "cinematic",
+        "visual_style_brief": effective_brief,
         "total_scenes": len(normalized_scenes),
         "scenes": normalized_scenes,
     }
@@ -302,7 +313,8 @@ def build_director_prompt(
         f"{SYSTEM_DIRECTOR_PROMPT}\n\n"
         f"Input ScenePlan data:\n"
         f"{json.dumps(payload, ensure_ascii=False, indent=2)}"
-        f"{futebol_directive}\n\n"
+        f"{futebol_directive}"
+        f"{growth_directive}\n\n"
         f"Generate the complete VisualDirectionPlan for all {len(normalized_scenes)} scenes."
     )
 
@@ -318,6 +330,7 @@ def direct_scenes(
     visual_style_brief: str = "",
     app_config: Optional[Dict[str, Any]] = None,
     client: Optional[Any] = None,
+    short_growth_mode: bool = False,
 ) -> VisualDirectionPlan:
     """
     Executa a direção visual completa para todas as cenas em UMA ÚNICA chamada ao Gemini.
@@ -365,6 +378,7 @@ def direct_scenes(
         video_subject=video_subject,
         niche=niche,
         visual_style_brief=visual_style_brief,
+        short_growth_mode=bool(short_growth_mode),
     )
 
     logger.info(

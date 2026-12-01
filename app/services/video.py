@@ -1775,20 +1775,20 @@ def _convert_subtitles_to_ass(
         hook_dialogue_line = ""
         if hook_cover_text:
             hook_font_size = (
-                max(64, int(video_height * 0.052))
+                max(76, int(video_height * 0.062))
                 if video_height > video_width
-                else max(56, int(video_height * 0.085))
+                else max(64, int(video_height * 0.095))
             )
             hook_margin_v = (
-                max(40, int(video_height * 0.14))
+                max(48, int(video_height * 0.13))
                 if video_height > video_width
-                else max(30, int(video_height * 0.10))
+                else max(32, int(video_height * 0.10))
             )
-            hook_outline = max(6, outline + 4)
-            # Amarelo #FFE600 em ASS (BGR) = &H0000E6FF&, negrito (-1), alinhamento 8 (topo central seguro)
+            hook_outline = max(10, outline + 7)
+            # Amarelo #FFE600 em ASS (BGR) = &H0000E6FF&, negrito (-1), contorno ultragrosso e sombra profunda, topo central seguro
             hook_style_line = (
                 f"\nStyle: HookCover,{font_family},{hook_font_size},&H0000E6FF&,&H000000FF,"
-                f"&H00000000&,&H80000000&,-1,0,0,0,100,100,0,0,1,{hook_outline},2,8,40,40,{hook_margin_v},1"
+                f"&H00000000&,&H90000000&,-1,0,0,0,100,100,0,0,1,{hook_outline},4,8,40,40,{hook_margin_v},1"
             )
             try:
                 hook_wrapped, _ = wrap_text(
@@ -2726,14 +2726,14 @@ def generate_video(
         if hook_cover_text:
             try:
                 hook_font_size = (
-                    max(64, int(video_height * 0.052))
+                    max(76, int(video_height * 0.062))
                     if video_height > video_width
-                    else max(56, int(video_height * 0.085))
+                    else max(64, int(video_height * 0.095))
                 )
                 hook_margin_v = (
-                    max(40, int(video_height * 0.14))
+                    max(48, int(video_height * 0.13))
                     if video_height > video_width
-                    else max(30, int(video_height * 0.10))
+                    else max(32, int(video_height * 0.10))
                 )
                 hook_dur = min(
                     short_growth.DEFAULT_HOOK_COVER_DURATION_SECONDS,
@@ -2755,7 +2755,7 @@ def generate_video(
                         font_size=hook_font_size,
                         color="#FFE600",
                         stroke_color="#000000",
-                        stroke_width=max(5, int((params.stroke_width or 2.0) * 3)),
+                        stroke_width=max(8, int((params.stroke_width or 2.0) * 4)),
                         text_align="center",
                     )
                     .with_start(0.0)

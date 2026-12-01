@@ -178,6 +178,7 @@ def prepare_project(
     visual_director_enabled: bool = False,
     visual_style_brief: str = "",
     scene_plan: Optional[ScenePlan] = None,
+    short_growth_mode: bool = False,
 ) -> Dict[str, Any]:
     """
     Passo 1 & 2: Divide o roteiro em cenas temporizadas e gera prompts para o Flow.
@@ -218,12 +219,15 @@ def prepare_project(
         logger.info(
             f"[VisualDirector] Solicitando direção visual estruturada para {len(scene_plan.scenes)} cenas..."
         )
-        visual_direction_plan = direct_scenes(
+        direct_kwargs: Dict[str, Any] = dict(
             scenes=scene_plan.scenes,
             video_subject=video_subject,
             niche=niche,
             visual_style_brief=visual_style_brief,
         )
+        if short_growth_mode:
+            direct_kwargs["short_growth_mode"] = True
+        visual_direction_plan = direct_scenes(**direct_kwargs)
         gemini_cfg = get_gemini_config()
         visual_director_meta = {
             "enabled": True,

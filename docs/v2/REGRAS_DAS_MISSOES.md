@@ -3,13 +3,24 @@
 Toda missão V2 segue estas regras. O prompt de cada missão diz apenas "leia este arquivo" e traz a tarefa específica.
 
 ## Ambiente e branches
-- Trabalhe SOMENTE no DEV. Nunca execute nada no PC Forte (PROD).
+- Desenvolvimento e testes acontecem SEMPRE no DEV. Acesso ao PC Forte (PROD) via ponte SSH é permitido **somente** quando autorizado expressamente pelo Rico (ver seção **Ponte SSH Segura com o PC Forte** abaixo).
 - Branch base: v2/base. Cada missão cria sua branch v2/<nome-da-missão> a partir de v2/base.
-- NUNCA faça commit, merge ou push na main. A main é a V1 em produção.
+- NUNCA faça commit, merge ou push na main sem pedido explícito de promoção do Rico.
 - NUNCA apague branches. Não faça force push.
-- Só se integra uma branch na v2/base em missão de sincronismo pedida explicitamente, com merge --no-ff. Se houver QUALQUER conflito, pare, não resolva sozinho e reporte os arquivos.
+- Só se integra uma branch na v2/base em missão de sincronismo/promoção pedida explicitamente. Se houver QUALQUER conflito, pare, não resolva sozinho e reporte os arquivos.
 - Mensagens de commit começam com "v2:" e são em português.
 - Publicação: git push origin <branch>.
+
+## Ponte SSH Segura com o PC Forte (PROD)
+- **Conexão autorizada:** `ssh -o BatchMode=yes bob@100.123.12.51` (via Tailscale, exclusivamente por chave SSH — nunca pedir, ler ou gravar senhas).
+- **Isolamento absoluto da outra fábrica:** operar **EXCLUSIVAMENTE** em `C:\Projetos\MoneyPrinterTurbo`, na Scheduled Task `"VideoFactory Production"` e na API local `http://127.0.0.1:8080`. **NUNCA** tocar, listar, parar ou reiniciar pastas, tasks ou processos (`node`, `ffmpeg`, `chrome`, `edge`, outros scripts) fora da MoneyPrinterTurbo.
+- **Checklist obrigatório antes de qualquer atualização em PROD:**
+  1. **Autorização expressa do Rico** para deploy ou alteração de flag em produção.
+  2. **Checar concorrência / outro agente:** confirmar `git status --short`, ausência de `.git\index.lock` e ausência de locks ativos em `logs\deploy\`.
+  3. **Checar ociosidade da MoneyPrinterTurbo:** rodar `.\.venv\Scripts\python.exe scripts\ocupado.py` e confirmar `Diagnóstico: OCIOSA`. Se a fábrica estiver gerando, renderizando ou publicando, **PARAR e avisar o Rico** (nunca interromper vídeo no meio).
+  4. **Pre-flight obrigatório antes do deploy:** rodar `.\scripts\update_production.ps1 -PreflightOnly -TargetRef origin/main -RepoPath C:\Projetos\MoneyPrinterTurbo` e só avançar se retornar `PREFLIGHT_PASS`.
+  5. **Atualização exclusivamente via `update_production.ps1`:** garante backup transacional do SQLite com SHA-256, `--ff-only`, parada/start apenas da Scheduled Task `"VideoFactory Production"`, health check em `127.0.0.1:8080/api/v2/health` e rollback automático não-destrutivo.
+  6. **Escopo de canal:** alterações de flag editorial/crescimento via API (`PATCH /api/v2/channels/<id>/editorial`) devem sempre confirmar o `profile_id` alvo e verificar que os demais canais permaneceram intocados.
 
 ## Escopo
 - Mudanças ADITIVAS. Não altere código da V1 que já funciona (webui/, scripts de produção atuais, regras de negócio) a menos que a missão peça isso explicitamente e nomeie os arquivos.

@@ -374,6 +374,32 @@ class TestShortGrowthStage3(unittest.TestCase):
         self.assertIn(",119,&H0000E6FF&,", content)
         self.assertIn(",1,10,4,8,", content)
 
+    def test_11_script_prompt_suppresses_cross_platform_60s_when_short_growth_enabled(self):
+        prompt_off = llm.build_script_prompt(
+            video_subject="Como um avião de 200 toneladas voa?",
+            language="pt-BR",
+            monetization_preset="cross_platform",
+            short_growth_mode=False,
+        )
+        self.assertIn("62", prompt_off)
+        self.assertIn("140", prompt_off)
+
+        prompt_on = llm.build_script_prompt(
+            video_subject="Como um avião de 200 toneladas voa?",
+            language="pt-BR",
+            monetization_preset="cross_platform",
+            short_growth_mode=True,
+            target_duration_seconds=40,
+            profile_id="default",
+        )
+        self.assertNotIn("62 a 75", prompt_on)
+        self.assertNotIn("62–75", prompt_on)
+        self.assertNotIn("140", prompt_on)
+        self.assertIn("32 a 48 segundos", prompt_on)
+        self.assertIn("85 e 125 palavras", prompt_on)
+        # Mantém diretrizes gerais de naturalidade e rigor factual
+        self.assertIn("NÃO invente fatos", prompt_on)
+
 
 if __name__ == "__main__":
     unittest.main()

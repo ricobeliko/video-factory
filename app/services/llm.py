@@ -940,7 +940,7 @@ def build_script_prompt(
         struct_spec = safety_gate.get_structure_spec(narrative_structure) if narrative_structure else None
         if preset_spec or struct_spec:
             prompt += "\n\n# Monetization & Narrative Guidelines:"
-            if preset_spec:
+            if preset_spec and not short_growth_mode:
                 prompt += f"\n- {preset_spec['prompt_pt']}"
             if struct_spec:
                 prompt += f"\n- {struct_spec['prompt_pt']}"

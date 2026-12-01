@@ -523,6 +523,11 @@ export default function SystemView({ onNavigate, focusChannelId }) {
           ? Math.round(Number((fullSettings.workspace_settings || channel.workspace_settings || {}).music.volume) * 100)
           : '',
         web_search: Boolean((fullSettings.workspace_settings || channel.workspace_settings || {})?.editorial?.web_search),
+        short_growth_mode: Boolean((fullSettings.workspace_settings || channel.workspace_settings || {})?.editorial?.short_growth_mode),
+        target_duration_seconds:
+          (fullSettings.workspace_settings || channel.workspace_settings || {})?.editorial?.target_duration_seconds != null
+            ? Number((fullSettings.workspace_settings || channel.workspace_settings || {}).editorial.target_duration_seconds)
+            : '',
         // Destinos de publicação
         yt_enabled: Boolean(ytDest.is_enabled),
         yt_external_account_id: ytDest.external_account_id || '',
@@ -600,7 +605,7 @@ export default function SystemView({ onNavigate, focusChannelId }) {
 
   const handleFieldChange = (field, value) => {
     const normalizedVal =
-      field === 'autonomous_enabled' || field === 'web_search'
+      field === 'autonomous_enabled' || field === 'web_search' || field === 'short_growth_mode'
         ? value === true || value === 'true'
         : value;
     const updated = { ...channelFormData, [field]: normalizedVal };
@@ -632,6 +637,8 @@ export default function SystemView({ onNavigate, focusChannelId }) {
           'growth_mode',
           'autonomous_enabled',
           'web_search',
+          'short_growth_mode',
+          'target_duration_seconds',
           'target_ready_stock',
           'max_generations_24h',
           'posts_per_day',
@@ -702,6 +709,11 @@ export default function SystemView({ onNavigate, focusChannelId }) {
         ? Math.round(Number((fullSettings.workspace_settings || channel.workspace_settings || {}).music.volume) * 100)
         : null,
       web_search: Boolean((fullSettings.workspace_settings || channel.workspace_settings || {})?.editorial?.web_search),
+      short_growth_mode: Boolean((fullSettings.workspace_settings || channel.workspace_settings || {})?.editorial?.short_growth_mode),
+      target_duration_seconds:
+        (fullSettings.workspace_settings || channel.workspace_settings || {})?.editorial?.target_duration_seconds != null
+          ? Number((fullSettings.workspace_settings || channel.workspace_settings || {}).editorial.target_duration_seconds)
+          : null,
     };
 
     // Validação de Destinos
@@ -1722,40 +1734,116 @@ export default function SystemView({ onNavigate, focusChannelId }) {
                         </span>
                       </div>
                       {isQuiz ? (
-                        <div className="sys-stat-row">
-                          <span className="sys-stat-label">Pesquisar na web (notícias recentes)</span>
-                          <span className="sys-stat-value">Não aplicável (canal Quiz)</span>
-                        </div>
+                        <>
+                          <div className="sys-stat-row">
+                            <span className="sys-stat-label">Pesquisar na web (notícias recentes)</span>
+                            <span className="sys-stat-value">Não aplicável (canal Quiz)</span>
+                          </div>
+                          <div className="sys-stat-row">
+                            <span className="sys-stat-label">Modo Shorts Curtos (Outliers + Frame-Capa)</span>
+                            <span className="sys-stat-value">Não aplicável (canal Quiz)</span>
+                          </div>
+                        </>
                       ) : isEditing ? (
-                        <div className="sys-input-group" style={{ marginTop: '6px', marginBottom: '8px' }}>
-                          <div className="sys-edit-row">
-                            <label htmlFor={`web-search-${pid}`} className="sys-stat-label" style={{ cursor: 'pointer' }}>
-                              Pesquisar na web (notícias recentes)
-                            </label>
-                            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: '#E8EBF1' }}>
+                        <>
+                          <div className="sys-input-group" style={{ marginTop: '6px', marginBottom: '8px' }}>
+                            <div className="sys-edit-row">
+                              <label htmlFor={`web-search-${pid}`} className="sys-stat-label" style={{ cursor: 'pointer' }}>
+                                Pesquisar na web (notícias recentes)
+                              </label>
+                              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: '#E8EBF1' }}>
+                                <input
+                                  id={`web-search-${pid}`}
+                                  type="checkbox"
+                                  checked={Boolean(channelFormData.web_search)}
+                                  onChange={(e) => handleFieldChange('web_search', e.target.checked)}
+                                />
+                                <span>{channelFormData.web_search ? 'SIM (Ativo)' : 'NÃO (Desligado)'}</span>
+                              </label>
+                            </div>
+                            <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '2px', lineHeight: 1.4 }}>
+                              Só para temas de notícia. Usa a busca do Google no Gemini; pode aumentar custo e tempo.
+                            </div>
+                            {channelFormErrors.web_search && (
+                              <span className="sys-field-error">{channelFormErrors.web_search}</span>
+                            )}
+                          </div>
+
+                          <div className="sys-input-group" style={{ marginTop: '6px', marginBottom: '8px' }}>
+                            <div className="sys-edit-row">
+                              <label htmlFor={`short-growth-${pid}`} className="sys-stat-label" style={{ cursor: 'pointer' }}>
+                                Modo Shorts Curtos (Outliers + Frame-Capa)
+                              </label>
+                              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: '#E8EBF1' }}>
+                                <input
+                                  id={`short-growth-${pid}`}
+                                  type="checkbox"
+                                  checked={Boolean(channelFormData.short_growth_mode)}
+                                  onChange={(e) => handleFieldChange('short_growth_mode', e.target.checked)}
+                                />
+                                <span>{channelFormData.short_growth_mode ? 'SIM (Ativo)' : 'NÃO (Desligado)'}</span>
+                              </label>
+                            </div>
+                            <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '2px', lineHeight: 1.4 }}>
+                              Usa outliers BR, bloqueia clichês, gera roteiros curtos (32–48s, compatíveis com YPP) e aplica Frame-Capa gigante nos primeiros 1,6s.
+                            </div>
+                            {channelFormErrors.short_growth_mode && (
+                              <span className="sys-field-error">{channelFormErrors.short_growth_mode}</span>
+                            )}
+                          </div>
+
+                          <div className="sys-input-group" style={{ marginTop: '4px', marginBottom: '8px' }}>
+                            <div className="sys-edit-row">
+                              <label htmlFor={`target-dur-${pid}`} className="sys-stat-label">
+                                Duração-alvo do Short (20–120s)
+                              </label>
                               <input
-                                id={`web-search-${pid}`}
-                                type="checkbox"
-                                checked={Boolean(channelFormData.web_search)}
-                                onChange={(e) => handleFieldChange('web_search', e.target.checked)}
+                                id={`target-dur-${pid}`}
+                                type="number"
+                                min={20}
+                                max={120}
+                                step={1}
+                                placeholder="40 (padrão 32–48s)"
+                                className={`sys-edit-input ${channelFormErrors.target_duration_seconds ? 'has-error' : ''}`}
+                                value={channelFormData.target_duration_seconds ?? ''}
+                                onChange={(e) =>
+                                  handleFieldChange(
+                                    'target_duration_seconds',
+                                    e.target.value === '' ? '' : Number(e.target.value)
+                                  )
+                                }
                               />
-                              <span>{channelFormData.web_search ? 'SIM (Ativo)' : 'NÃO (Desligado)'}</span>
-                            </label>
+                            </div>
+                            {channelFormErrors.target_duration_seconds && (
+                              <span className="sys-field-error">{channelFormErrors.target_duration_seconds}</span>
+                            )}
                           </div>
-                          <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '2px', lineHeight: 1.4 }}>
-                            Só para temas de notícia. Usa a busca do Google no Gemini; pode aumentar custo e tempo.
-                          </div>
-                          {channelFormErrors.web_search && (
-                            <span className="sys-field-error">{channelFormErrors.web_search}</span>
-                          )}
-                        </div>
+                        </>
                       ) : (
-                        <div className="sys-stat-row">
-                          <span className="sys-stat-label">Pesquisar na web (notícias recentes)</span>
-                          <span className="sys-stat-value">
-                            {ws.editorial?.web_search ? 'SIM (Ativo)' : 'NÃO (Desligado)'}
-                          </span>
-                        </div>
+                        <>
+                          <div className="sys-stat-row">
+                            <span className="sys-stat-label">Pesquisar na web (notícias recentes)</span>
+                            <span className="sys-stat-value">
+                              {ws.editorial?.web_search ? 'SIM (Ativo)' : 'NÃO (Desligado)'}
+                            </span>
+                          </div>
+                          <div className="sys-stat-row">
+                            <span className="sys-stat-label">Modo Shorts Curtos (Outliers + Frame-Capa)</span>
+                            <span className="sys-stat-value">
+                              {ws.editorial?.short_growth_mode ? 'SIM (Ativo)' : 'NÃO (Desligado)'}
+                            </span>
+                          </div>
+                          {(ws.editorial?.short_growth_mode || ws.editorial?.target_duration_seconds != null) && (
+                            <div className="sys-stat-row">
+                              <span className="sys-stat-label">Duração-alvo do Short</span>
+                              <span className="sys-stat-value">
+                                {ws.editorial?.target_duration_seconds != null
+                                  ? `${ws.editorial.target_duration_seconds}s`
+                                  : 'Padrão (40s / 32–48s)'}
+                              </span>
+                            </div>
+                          )}
+                        </>
                       )}
 
                       {/* Subseção de Cotas Operacionais */}

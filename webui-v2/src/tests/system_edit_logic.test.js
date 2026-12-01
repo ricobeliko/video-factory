@@ -293,6 +293,24 @@ test('5. buildPatchPayloads: gera payloads contendo SOMENTE campos alterados par
   assert.equal(editorialRes.musicPayload, null);
   assert.deepEqual(editorialRes.editorialPayload, { web_search: true });
 
+  // Editorial: short_growth_mode + target_duration_seconds
+  const shortGrowthDiff = [
+    { field: 'short_growth_mode', oldValue: false, newValue: true },
+    { field: 'target_duration_seconds', oldValue: null, newValue: 40 },
+  ];
+  const shortGrowthRes = buildPatchPayloads(shortGrowthDiff);
+  assert.equal(shortGrowthRes.hasChanges, true);
+  assert.deepEqual(shortGrowthRes.editorialPayload, {
+    short_growth_mode: true,
+    target_duration_seconds: 40,
+  });
+
+  // Reset de target_duration_seconds para padrão (null)
+  const resetDurRes = buildPatchPayloads([
+    { field: 'target_duration_seconds', oldValue: 40, newValue: null },
+  ]);
+  assert.deepEqual(resetDurRes.editorialPayload, { target_duration_seconds: null });
+
   // Quotas e schedule (posts_per_day enviado apenas em quotasPayload)
   const bothDiff = [
     { field: 'target_ready_stock', oldValue: 3, newValue: 5 },
@@ -327,6 +345,10 @@ test('6. formatDiffValueDisplay: formata modos, horas e unidades para diálogo d
   assert.equal(formatDiffValueDisplay('music_volume', ''), 'Padrão do formato');
   assert.equal(formatDiffValueDisplay('web_search', true), 'SIM (Ativo)');
   assert.equal(formatDiffValueDisplay('web_search', false), 'NÃO (Desligado)');
+  assert.equal(formatDiffValueDisplay('short_growth_mode', true), 'SIM (Ativo)');
+  assert.equal(formatDiffValueDisplay('short_growth_mode', false), 'NÃO (Desligado)');
+  assert.equal(formatDiffValueDisplay('target_duration_seconds', 40), '40s');
+  assert.equal(formatDiffValueDisplay('target_duration_seconds', null), 'Padrão (40s / 32–48s)');
   assert.equal(formatDiffValueDisplay('outro', null), '—');
 });
 

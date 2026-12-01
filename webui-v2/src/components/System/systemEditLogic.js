@@ -12,6 +12,7 @@ export const EDITABLE_FIELD_BOUNDS = {
   min_interval_hours: { min: 1, max: 24, label: 'Intervalo Mínimo', unit: 'h' },
   flow_scene_count: { min: 1, max: 8, label: 'Cenas Flow por vídeo', unit: 'cenas' },
   music_volume: { min: 2, max: 20, label: 'Volume da Música', unit: '%' },
+  target_duration_seconds: { min: 20, max: 120, label: 'Duração-alvo do Short', unit: 's' },
 };
 
 export const ALLOWED_GROWTH_MODES = ['WARMUP', 'SCALE'];
@@ -69,6 +70,38 @@ export function validateChannelField(fieldName, value) {
       return {
         isValid: false,
         error: 'Pesquisa na web deve ser Ativa (SIM) ou Desligada (NÃO).',
+      };
+    }
+    return { isValid: true, error: null };
+  }
+
+  if (fieldName === 'short_growth_mode') {
+    const norm = normalizeAutonomousEnabled(value);
+    if (norm === null) {
+      return {
+        isValid: false,
+        error: 'Modo Shorts Curtos deve ser Ativo (SIM) ou Desligado (NÃO).',
+      };
+    }
+    return { isValid: true, error: null };
+  }
+
+  if (fieldName === 'target_duration_seconds') {
+    if (value === null || value === undefined || value === '') {
+      return { isValid: true, error: null };
+    }
+    const bounds = EDITABLE_FIELD_BOUNDS.target_duration_seconds;
+    const num = Number(value);
+    if (!Number.isInteger(num)) {
+      return {
+        isValid: false,
+        error: `${bounds.label} deve ser um número inteiro de ${bounds.min}s a ${bounds.max}s.`,
+      };
+    }
+    if (num < bounds.min || num > bounds.max) {
+      return {
+        isValid: false,
+        error: `${bounds.label} deve estar entre ${bounds.min}s e ${bounds.max}s (ou vazio para o padrão 40s / 32–48s).`,
       };
     }
     return { isValid: true, error: null };
@@ -152,7 +185,16 @@ export function validateChannelForm(formData) {
     }
   }
 
-  for (const optionalField of ['max_generations_24h', 'growth_mode', 'autonomous_enabled', 'web_search', 'flow_scene_count', 'music_volume']) {
+  for (const optionalField of [
+    'max_generations_24h',
+    'growth_mode',
+    'autonomous_enabled',
+    'web_search',
+    'short_growth_mode',
+    'target_duration_seconds',
+    'flow_scene_count',
+    'music_volume',
+  ]) {
     if (Object.prototype.hasOwnProperty.call(data, optionalField)) {
       const res = validateChannelField(optionalField, data[optionalField]);
       if (!res.isValid) {
@@ -243,6 +285,43 @@ export function calculateSettingsDiff(originalSettings, formData) {
     }
   }
 
+  if (
+    formData.short_growth_mode !== undefined &&
+    formData.short_growth_mode !== null &&
+    originalSettings &&
+    originalSettings.short_growth_mode !== undefined &&
+    originalSettings.short_growth_mode !== null
+  ) {
+    const oldSg = normalizeAutonomousEnabled(originalSettings.short_growth_mode);
+    const newSg = normalizeAutonomousEnabled(formData.short_growth_mode);
+    if (oldSg !== null && newSg !== null && oldSg !== newSg) {
+      diffs.push({
+        field: 'short_growth_mode',
+        label: 'Modo Shorts Curtos (Outliers + Frame-Capa)',
+        oldValue: oldSg,
+        newValue: newSg,
+        unit: '',
+      });
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(formData, 'target_duration_seconds')) {
+    const rawOld = originalSettings ? originalSettings.target_duration_seconds : undefined;
+    const oldVal = (rawOld === null || rawOld === undefined || rawOld === '') ? null : Number(rawOld);
+    const rawNew = formData.target_duration_seconds;
+    const newVal = (rawNew === null || rawNew === undefined || rawNew === '') ? null : Number(rawNew);
+
+    if (oldVal !== newVal) {
+      diffs.push({
+        field: 'target_duration_seconds',
+        label: EDITABLE_FIELD_BOUNDS.target_duration_seconds.label,
+        oldValue: oldVal,
+        newValue: newVal,
+        unit: EDITABLE_FIELD_BOUNDS.target_duration_seconds.unit,
+      });
+    }
+  }
+
   // Music volume (armazenado em % no form: 2 a 20 ou null para padrão do formato)
   if (Object.prototype.hasOwnProperty.call(formData, 'music_volume')) {
     const rawOld = originalSettings ? originalSettings.music_volume : undefined;
@@ -261,7 +340,9 @@ export function calculateSettingsDiff(originalSettings, formData) {
     }
   }
 
-  const fields = Object.keys(EDITABLE_FIELD_BOUNDS).filter((f) => f !== 'music_volume');
+  const fields = Object.keys(EDITABLE_FIELD_BOUNDS).filter(
+    (f) => f !== 'music_volume' && f !== 'target_duration_seconds'
+  );
   for (const field of fields) {
     const oldVal = originalSettings ? originalSettings[field] : undefined;
     const newVal = formData[field];
@@ -320,6 +401,13 @@ export function buildPatchPayloads(diffList) {
     } else if (field === 'web_search') {
       editorialPayload = editorialPayload || {};
       editorialPayload.web_search = Boolean(normalizeAutonomousEnabled(newValue));
+    } else if (field === 'short_growth_mode') {
+      editorialPayload = editorialPayload || {};
+      editorialPayload.short_growth_mode = Boolean(normalizeAutonomousEnabled(newValue));
+    } else if (field === 'target_duration_seconds') {
+      editorialPayload = editorialPayload || {};
+      editorialPayload.target_duration_seconds =
+        newValue === null || newValue === undefined || newValue === '' ? null : Number(newValue);
     } else if (field === 'flow_scene_count') {
       visualPayload = visualPayload || {};
       visualPayload.flow_scene_count = Number(newValue);
@@ -364,6 +452,10 @@ export function formatDiffValueDisplay(field, value) {
     if (value === null || value === undefined || value === '') return 'Padrão do formato';
     return `${value}%`;
   }
+  if (field === 'target_duration_seconds') {
+    if (value === null || value === undefined || value === '') return 'Padrão (40s / 32–48s)';
+    return `${value}s`;
+  }
 
   if (value === null || value === undefined) return '—';
 
@@ -371,7 +463,7 @@ export function formatDiffValueDisplay(field, value) {
     const clean = String(value).trim().toUpperCase();
     return clean === 'SCALE' ? 'SCALE (Escala)' : 'WARMUP (Aquecimento)';
   }
-  if (field === 'autonomous_enabled' || field === 'web_search') {
+  if (field === 'autonomous_enabled' || field === 'web_search' || field === 'short_growth_mode') {
     const norm = normalizeAutonomousEnabled(value);
     return norm ? 'SIM (Ativo)' : 'NÃO (Desligado)';
   }

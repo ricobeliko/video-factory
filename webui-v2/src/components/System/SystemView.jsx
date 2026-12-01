@@ -1595,6 +1595,8 @@ export default function SystemView({ onNavigate, focusChannelId }) {
                   : String(growthMode).toUpperCase();
                 const isWarmup = effectiveGrowthMode === 'WARMUP';
                 const isQuiz = Boolean(fullSettings.is_quiz ?? ch.is_quiz);
+                const rawChannelFormat = String(ch.format || ws.editorial?.video_format || '').trim().toLowerCase();
+                const isQuizPaper = rawChannelFormat === 'quiz_paper';
                 const effVoice = fullSettings.effective_voice || {};
                 const voiceSourceInfo = getVoiceSourceInfo(effVoice.voice_name?.source);
                 const rateSourceInfo = getVoiceSourceInfo(effVoice.voice_rate?.source);
@@ -1734,41 +1736,49 @@ export default function SystemView({ onNavigate, focusChannelId }) {
                         </span>
                       </div>
                       {isQuiz ? (
-                        <>
-                          <div className="sys-stat-row">
-                            <span className="sys-stat-label">Pesquisar na web (notícias recentes)</span>
-                            <span className="sys-stat-value">Não aplicável (canal Quiz)</span>
+                        <div className="sys-stat-row">
+                          <span className="sys-stat-label">Pesquisar na web (notícias recentes)</span>
+                          <span className="sys-stat-value">Não aplicável (canal Quiz)</span>
+                        </div>
+                      ) : isEditing ? (
+                        <div className="sys-input-group" style={{ marginTop: '6px', marginBottom: '8px' }}>
+                          <div className="sys-edit-row">
+                            <label htmlFor={`web-search-${pid}`} className="sys-stat-label" style={{ cursor: 'pointer' }}>
+                              Pesquisar na web (notícias recentes)
+                            </label>
+                            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: '#E8EBF1' }}>
+                              <input
+                                id={`web-search-${pid}`}
+                                type="checkbox"
+                                checked={Boolean(channelFormData.web_search)}
+                                onChange={(e) => handleFieldChange('web_search', e.target.checked)}
+                              />
+                              <span>{channelFormData.web_search ? 'SIM (Ativo)' : 'NÃO (Desligado)'}</span>
+                            </label>
                           </div>
-                          <div className="sys-stat-row">
-                            <span className="sys-stat-label">Modo Shorts Curtos (Outliers + Frame-Capa)</span>
-                            <span className="sys-stat-value">Não aplicável (canal Quiz)</span>
+                          <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '2px', lineHeight: 1.4 }}>
+                            Só para temas de notícia. Usa a busca do Google no Gemini; pode aumentar custo e tempo.
                           </div>
-                        </>
+                          {channelFormErrors.web_search && (
+                            <span className="sys-field-error">{channelFormErrors.web_search}</span>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="sys-stat-row">
+                          <span className="sys-stat-label">Pesquisar na web (notícias recentes)</span>
+                          <span className="sys-stat-value">
+                            {ws.editorial?.web_search ? 'SIM (Ativo)' : 'NÃO (Desligado)'}
+                          </span>
+                        </div>
+                      )}
+
+                      {isQuizPaper ? (
+                        <div className="sys-stat-row">
+                          <span className="sys-stat-label">Modo Shorts Curtos (Outliers + Frame-Capa)</span>
+                          <span className="sys-stat-value">Não aplicável (Quiz de Papel)</span>
+                        </div>
                       ) : isEditing ? (
                         <>
-                          <div className="sys-input-group" style={{ marginTop: '6px', marginBottom: '8px' }}>
-                            <div className="sys-edit-row">
-                              <label htmlFor={`web-search-${pid}`} className="sys-stat-label" style={{ cursor: 'pointer' }}>
-                                Pesquisar na web (notícias recentes)
-                              </label>
-                              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: '#E8EBF1' }}>
-                                <input
-                                  id={`web-search-${pid}`}
-                                  type="checkbox"
-                                  checked={Boolean(channelFormData.web_search)}
-                                  onChange={(e) => handleFieldChange('web_search', e.target.checked)}
-                                />
-                                <span>{channelFormData.web_search ? 'SIM (Ativo)' : 'NÃO (Desligado)'}</span>
-                              </label>
-                            </div>
-                            <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '2px', lineHeight: 1.4 }}>
-                              Só para temas de notícia. Usa a busca do Google no Gemini; pode aumentar custo e tempo.
-                            </div>
-                            {channelFormErrors.web_search && (
-                              <span className="sys-field-error">{channelFormErrors.web_search}</span>
-                            )}
-                          </div>
-
                           <div className="sys-input-group" style={{ marginTop: '6px', marginBottom: '8px' }}>
                             <div className="sys-edit-row">
                               <label htmlFor={`short-growth-${pid}`} className="sys-stat-label" style={{ cursor: 'pointer' }}>
@@ -1785,7 +1795,9 @@ export default function SystemView({ onNavigate, focusChannelId }) {
                               </label>
                             </div>
                             <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '2px', lineHeight: 1.4 }}>
-                              Usa outliers BR, bloqueia clichês, gera roteiros curtos (32–48s, compatíveis com YPP) e aplica Frame-Capa gigante nos primeiros 1,6s.
+                              {isQuiz
+                                ? 'Gera quizzes curtos (30–48s, 5 dilemas), título único do Dilema #1, visual 3D vibrante e aprovação YPP.'
+                                : 'Usa outliers BR, bloqueia clichês, gera roteiros curtos (32–48s, compatíveis com YPP) e aplica Frame-Capa gigante nos primeiros 1,6s.'}
                             </div>
                             {channelFormErrors.short_growth_mode && (
                               <span className="sys-field-error">{channelFormErrors.short_growth_mode}</span>
@@ -1821,12 +1833,6 @@ export default function SystemView({ onNavigate, focusChannelId }) {
                         </>
                       ) : (
                         <>
-                          <div className="sys-stat-row">
-                            <span className="sys-stat-label">Pesquisar na web (notícias recentes)</span>
-                            <span className="sys-stat-value">
-                              {ws.editorial?.web_search ? 'SIM (Ativo)' : 'NÃO (Desligado)'}
-                            </span>
-                          </div>
                           <div className="sys-stat-row">
                             <span className="sys-stat-label">Modo Shorts Curtos (Outliers + Frame-Capa)</span>
                             <span className="sys-stat-value">

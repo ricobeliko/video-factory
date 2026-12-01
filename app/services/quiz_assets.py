@@ -28,7 +28,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 import requests
 from loguru import logger
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 from app.config import config
 from app.services import material
@@ -127,10 +127,13 @@ class QuizAssetManager:
     def prepare_image(
         image_bytes: bytes,
         target_size: Tuple[int, int] = TARGET_RESOLUTION,
+        pop_out_3d: bool = False,
     ) -> Image.Image:
         """
         Carrega imagem em Pillow, converte para RGB, aplica Aspect-Fill
         (redimensionamento proporcional + center crop) para garantir renderização perfeita.
+        Quando pop_out_3d=True (opt-in short_growth_mode), reforça cor, contraste e nitidez
+        para visual vibrante de alto impacto no feed Shorts e Smart TV.
         """
         img = Image.open(io.BytesIO(image_bytes))
         if img.mode != "RGB":
@@ -153,6 +156,10 @@ class QuizAssetManager:
         bottom = top + target_h
 
         cropped = resized.crop((left, top, right, bottom))
+        if pop_out_3d:
+            cropped = ImageEnhance.Color(cropped).enhance(1.28)
+            cropped = ImageEnhance.Contrast(cropped).enhance(1.18)
+            cropped = ImageEnhance.Sharpness(cropped).enhance(1.25)
         return cropped
 
     def _search_pexels(
@@ -344,6 +351,7 @@ class QuizAssetManager:
         dest_filename: str,
         output_dir: str,
         task_used_ids: Set[str],
+        pop_out_3d: bool = False,
     ) -> ImageProvenance:
         """
         Resolve uma imagem para uma opção de quiz:
@@ -381,7 +389,7 @@ class QuizAssetManager:
         asset_id = meta["asset_id"]
 
         # 4. Prepara a imagem em resolução ideal (1200x1066)
-        prepared_img = self.prepare_image(raw_bytes, self.TARGET_RESOLUTION)
+        prepared_img = self.prepare_image(raw_bytes, self.TARGET_RESOLUTION, pop_out_3d=pop_out_3d)
         prepared_img.save(dest_path, "JPEG", quality=92, optimize=True)
 
         # 5. Registra nos usados da tarefa e persistência
@@ -418,6 +426,7 @@ class QuizAssetManager:
         output_json_path: Optional[str] = None,
         output_video_path: Optional[str] = None,
         output_thumbnail_path: Optional[str] = None,
+        pop_out_3d: bool = False,
     ) -> Dict[str, Any]:
         """
         Recebe o JSON de quiz (da Q2), obtém e prepara todas as imagens necessárias,
@@ -435,7 +444,7 @@ class QuizAssetManager:
         provenance_list: List[Dict[str, Any]] = []
 
         questions = quiz_data.get("questions", [])
-        logger.info(f"[QUIZ_ASSETS] Iniciando resolução de imagens para {len(questions)} perguntas em '{img_dir}'")
+        logger.info(f"[QUIZ_ASSETS] Iniciando resolução de imagens para {len(questions)} perguntas em '{img_dir}' (pop_out_3d={pop_out_3d})")
 
         for idx, q in enumerate(questions, 1):
             q_id = q.get("id", f"q{idx}")
@@ -454,6 +463,7 @@ class QuizAssetManager:
                 dest_filename=top_filename,
                 output_dir=img_dir,
                 task_used_ids=task_used_ids,
+                pop_out_3d=pop_out_3d,
             )
             top["image_name"] = top_filename
             top["image_path"] = prov_top.local_path
@@ -473,6 +483,7 @@ class QuizAssetManager:
                 dest_filename=bot_filename,
                 output_dir=img_dir,
                 task_used_ids=task_used_ids,
+                pop_out_3d=pop_out_3d,
             )
             bottom["image_name"] = bot_filename
             bottom["image_path"] = prov_bot.local_path

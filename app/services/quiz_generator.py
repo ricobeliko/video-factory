@@ -2563,19 +2563,32 @@ class QuizContentGenerator:
         closing_type: str = "engagement_cta",
         topic_brief: Optional[str] = None,
         excluded_dilemmas: Optional[List[Dict[str, Any]]] = None,
+        short_growth_mode: bool = False,
+        target_duration_seconds: Optional[int] = None,
+        outliers_file: Optional[str] = None,
+        profile_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Gera conteúdo completo de quiz com perguntas, alternativas e metadados.
         format_type: 'subjective' (dilemas) ou 'factual' (conhecimentos verificados).
         """
-        logger.info(f"[QUIZ_GEN] Gerando quiz: nicho='{niche}', formato='{format_type}', perguntas={num_questions}")
+        logger.info(
+            f"[QUIZ_GEN] Gerando quiz: nicho='{niche}', formato='{format_type}', "
+            f"perguntas={num_questions}, short_growth_mode={bool(short_growth_mode)}"
+        )
 
         if format_type == "subjective":
+            effective_closing = closing_type
+            # Em short_growth_mode curto (<=6 perguntas), usa apenas 1 CTA rápido no final
+            # para preservar 4 dilemas inéditos de alta retenção no vídeo (30-48s).
+            if short_growth_mode and num_questions <= 6 and effective_closing == "quiz_choice_religious":
+                effective_closing = "engagement_cta"
+
             # 1. Determina quantos dilemas ativos de conteúdo devem ser obtidos
-            is_religious_or_dilemma = (closing_type == "quiz_choice_religious" or num_questions >= 7)
+            is_religious_or_dilemma = (effective_closing == "quiz_choice_religious" or num_questions >= 7)
             if is_religious_or_dilemma:
                 target_active = max(1, num_questions - 2)
-            elif closing_type in ("score_challenge", "comments"):
+            elif effective_closing in ("score_challenge", "comments", "engagement_cta") and num_questions >= 3:
                 target_active = max(1, num_questions - 1)
             else:
                 target_active = num_questions
@@ -2603,11 +2616,15 @@ class QuizContentGenerator:
                     format_type=format_type,
                     num_questions=needed,
                     quiz_title=quiz_title,
-                    closing_type=closing_type,
+                    closing_type=effective_closing,
                     topic_brief=topic_brief,
                     excluded_dilemmas=channel_exclusions,
                     additional_avoid=additional_avoid,
                     round_number=round_idx,
+                    short_growth_mode=short_growth_mode,
+                    target_duration_seconds=target_duration_seconds,
+                    outliers_file=outliers_file,
+                    profile_id=profile_id,
                 )
 
                 parsed_data = None
@@ -2763,7 +2780,7 @@ class QuizContentGenerator:
                     "percentage_bottom": var8.get("percentage_bottom", 91),
                     "countdown_sec": 2.4,
                 })
-            elif closing_type == "quiz_choice_religious" and num_questions >= 2:
+            elif effective_closing == "quiz_choice_religious" and num_questions >= 2:
                 q_penult = len(final_questions) + 1
                 var7 = DILEMMA_7_JESUS_VARIATIONS[seed_val % len(DILEMMA_7_JESUS_VARIATIONS)]
                 final_questions.append({
@@ -2816,12 +2833,47 @@ class QuizContentGenerator:
                     "percentage_bottom": var8.get("percentage_bottom", 91),
                     "countdown_sec": 2.4,
                 })
+            elif len(final_questions) < num_questions and effective_closing == "engagement_cta":
+                q_last = len(final_questions) + 1
+                var8 = DILEMMA_8_CTA_VARIATIONS[seed_val % len(DILEMMA_8_CTA_VARIATIONS)]
+                final_questions.append({
+                    "id": f"q{q_last}",
+                    "is_closing_choice": True,
+                    "role": "editorial_closing",
+                    "header": "QUAL O SEU DESTINO:",
+                    "narration": var8["narration"],
+                    "top": {
+                        "title": var8["top"]["title"],
+                        "tag": "OPÇÃO A",
+                        "image_query": var8["top"]["image_query"],
+                        "image_name": f"q{q_last}_top_v2.jpg",
+                        "theme": var8["top"].get("theme", "blue_neutral"),
+                    },
+                    "bottom": {
+                        "title": var8["bottom"]["title"],
+                        "tag": "OPÇÃO B",
+                        "image_query": var8["bottom"]["image_query"],
+                        "image_name": f"q{q_last}_bot_v2.jpg",
+                        "theme": var8["bottom"].get("theme", "gold_red"),
+                    },
+                    "percentage_top": var8.get("percentage_top", 9),
+                    "percentage_bottom": var8.get("percentage_bottom", 91),
+                    "countdown_sec": 2.2,
+                })
+
+            resolved_quiz_title = quiz_title or last_parsed_meta.get("quiz_title") or "QUAL VOCÊ ESCOLHERIA?"
+            if short_growth_mode:
+                from app.services import short_growth
+                resolved_quiz_title = short_growth.build_quiz_dilemma_unique_title(
+                    questions=final_questions[:num_questions],
+                    fallback_title=last_parsed_meta.get("quiz_title") or quiz_title,
+                )
 
             parsed_data = {
                 "niche": niche or "curiosidades_dilemas",
-                "quiz_title": quiz_title or last_parsed_meta.get("quiz_title") or "QUAL VOCÊ ESCOLHERIA?",
+                "quiz_title": resolved_quiz_title,
                 "format_type": "subjective",
-                "closing_type": closing_type,
+                "closing_type": effective_closing,
                 "questions": final_questions[:num_questions],
             }
 
@@ -2941,7 +2993,7 @@ class QuizContentGenerator:
         }
 
         # Configura Encerramento por Canal (Religioso e Seguir)
-        self._apply_channel_closing(parsed_data, closing_type, format_type)
+        self._apply_channel_closing(parsed_data, parsed_data.get("closing_type", closing_type), format_type)
 
         return parsed_data
 
@@ -2956,6 +3008,10 @@ class QuizContentGenerator:
         excluded_dilemmas: Optional[List[Dict[str, Any]]] = None,
         additional_avoid: Optional[List[Dict[str, Any]]] = None,
         round_number: int = 1,
+        short_growth_mode: bool = False,
+        target_duration_seconds: Optional[int] = None,
+        outliers_file: Optional[str] = None,
+        profile_id: Optional[str] = None,
     ) -> str:
         avoid_clause = ""
         if format_type == "subjective":
@@ -3010,6 +3066,18 @@ class QuizContentGenerator:
                 f"Foque os dilemas 1 a 6 estritamente no tema: '{c_name}' ({c_desc}).\n"
                 f"Crie dilemas inovadores, surpreendentes e inéditos dentro deste universo temático!\n"
                 f"NÃO repita clichês genéricos como apenas 'um milhão vs juventude' ou 'voar vs invisível'.\n"
+            )
+
+        growth_clause = ""
+        if short_growth_mode and format_type == "subjective":
+            from app.services import short_growth
+            outliers_data = short_growth.load_channel_outliers(
+                outliers_file=outliers_file,
+                profile_id=profile_id,
+            )
+            growth_clause = short_growth.build_quiz_dilemma_growth_instructions(
+                outliers_data=outliers_data,
+                target_duration_seconds=target_duration_seconds,
             )
 
         if format_type == "factual":
@@ -3075,7 +3143,7 @@ REGRAS DE RETENÇÃO ABSOLUTA (Q0-R):
 6. Adicione 'percentage_top' e 'percentage_bottom' somando 100 (simulação de votação popular).
 7. DURAÇÃO E CONCISÃO: Narrações diretas com 10 a 14 palavras por dilema para garantir ritmo ágil.
 8. Retorne exatamente {num_questions} escolhas inéditas.
-{brief_clause}{cluster_clause}{avoid_clause}
+{brief_clause}{growth_clause}{cluster_clause}{avoid_clause}
 
 Retorne ESTRITAMENTE um objeto JSON válido (sem markdown, sem tags, sem explicações):
 {{
@@ -3557,6 +3625,8 @@ Retorne ESTRITAMENTE um objeto JSON válido (sem markdown, sem tags, sem explica
         bgm_path: Optional[str] = None,
         bgm_volume: float = 0.14,
         task_id: Optional[str] = None,
+        target_duration_range: Optional[Tuple[float, float]] = None,
+        short_growth_mode: bool = False,
     ) -> QuizConfig:
         """Monta a estrutura compatível com a Quiz Engine e exporta para JSON."""
         niche = raw_quiz.get("niche", "curiosidades")
@@ -3589,6 +3659,12 @@ Retorne ESTRITAMENTE um objeto JSON válido (sem markdown, sem tags, sem explica
             logger.error("[QUIZ_CONFIG] voz do canal não definida")
             raise ValueError("voz do canal não definida")
 
+        resolved_range = (
+            [float(target_duration_range[0]), float(target_duration_range[1])]
+            if target_duration_range and len(target_duration_range) == 2
+            else [60.0, 70.0]
+        )
+
         config_data = {
             "niche": niche,
             "quiz_title": title,
@@ -3598,8 +3674,9 @@ Retorne ESTRITAMENTE um objeto JSON válido (sem markdown, sem tags, sem explica
             "images_dir": img_dir,
             "task_id": task_id,
             "output_json_path": output_json_path,
-            "min_target_duration_sec": 60.0,
-            "target_duration_range": [60.0, 70.0],
+            "min_target_duration_sec": resolved_range[0],
+            "target_duration_range": resolved_range,
+            "short_growth_mode": bool(short_growth_mode),
             "video_settings": {
                 "width": 1080,
                 "height": 1920,

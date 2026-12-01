@@ -2795,12 +2795,29 @@ def _run_quiz_pipeline(
     narrative_structure = getattr(params, "narrative_structure", "") or ""
     is_paper_quiz = (video_format == const.VIDEO_FORMAT_QUIZ_PAPER or narrative_structure == const.STRUCTURE_QUIZ_PAPER)
     format_type = "factual" if ("factual" in narrative_structure or is_paper_quiz) else "subjective"
+    is_short_growth_quiz = (not is_paper_quiz) and (format_type == "subjective") and bool(getattr(params, "short_growth_mode", False))
+    growth_target_duration = getattr(params, "target_duration_seconds", None)
+    growth_outliers_file = getattr(params, "outliers_file", None)
+
+    if is_short_growth_quiz:
+        from app.services import short_growth
+        _quiz_bounds = short_growth.resolve_quiz_dilemma_duration_bounds(growth_target_duration)
+        quiz_render_range = (_quiz_bounds["render_min"], _quiz_bounds["render_max"])
+        quiz_safety_min = _quiz_bounds["safety_min"]
+        quiz_safety_max = _quiz_bounds["safety_max"]
+    else:
+        quiz_render_range = (60.0, 70.0)
+        quiz_safety_min = 60.0
+        quiz_safety_max = 70.0
+
     niche = getattr(params, "niche", None) or getattr(params, "video_subject", None) or "dilemas"
     topic_brief = getattr(params, "topic_brief", None)
     closing_type = getattr(params, "closing_type", None)
     if not closing_type or closing_type == "auto":
         niche_clean = str(niche).lower()
-        if any(w in niche_clean for w in ("religi", "bibli", "jesus", "deus", "fe", "evangel")):
+        if is_short_growth_quiz:
+            closing_type = "engagement_cta"
+        elif any(w in niche_clean for w in ("religi", "bibli", "jesus", "deus", "fe", "evangel")):
             closing_type = "quiz_choice_religious"
         elif format_type == "factual" or is_paper_quiz:
             closing_type = "score_challenge"
@@ -2810,7 +2827,14 @@ def _run_quiz_pipeline(
             closing_type = "engagement_cta"
     elif closing_type == "comments":
         closing_type = "score_challenge"
+    elif is_short_growth_quiz and closing_type == "quiz_choice_religious":
+        closing_type = "engagement_cta"
+
     num_questions = getattr(params, "num_questions", None) or (5 if is_paper_quiz else (6 if format_type == "factual" else 8))
+    if is_short_growth_quiz:
+        from app.services import short_growth
+        if num_questions > 6:
+            num_questions = short_growth.resolve_quiz_dilemma_question_count(growth_target_duration)
 
     task_dir = utils.task_dir(task_id)
     temp_quiz_dir = os.path.join(task_dir, "temp_quiz")
@@ -2880,6 +2904,10 @@ def _run_quiz_pipeline(
                 closing_type=closing_type,
                 topic_brief=topic_brief,
                 excluded_dilemmas=excluded_channel_dilemmas,
+                short_growth_mode=is_short_growth_quiz,
+                target_duration_seconds=growth_target_duration,
+                outliers_file=growth_outliers_file,
+                profile_id=task_profile_id,
             )
     except Exception as exc:
         logger.error(f"[QUIZ_GEN][ERROR] task_id={task_id}: {exc}")
@@ -2900,6 +2928,18 @@ def _run_quiz_pipeline(
     questions = raw_quiz.get("questions", [])
     if not questions:
         return _mark_task_failed(task_id, "script", "No questions generated for quiz")
+
+    # Em short_growth_mode para quiz_dilemma, garante título único ancorado no Dilema #1
+    # (evita títulos clonados repetitivos que derrubam CTR e aumentam risco no YPP).
+    if is_short_growth_quiz:
+        from app.services import short_growth
+        unique_quiz_title = short_growth.build_quiz_dilemma_unique_title(
+            questions=questions,
+            fallback_title=raw_quiz.get("quiz_title") or params.video_subject,
+        )
+        raw_quiz["quiz_title"] = unique_quiz_title
+        params.video_subject = unique_quiz_title
+        sm.state.update_task(task_id, video_subject=unique_quiz_title)
 
     video_script = "\n\n".join(
         f"[{q.get('id', f'q{i}')}] {q.get('header', '')} {q.get('narration', '')}"
@@ -3022,6 +3062,7 @@ def _run_quiz_pipeline(
                 output_images_dir=images_dir,
                 output_video_path=final_video_path,
                 output_thumbnail_path=thumbnail_path,
+                pop_out_3d=is_short_growth_quiz,
             )
         except Exception as exc:
             logger.error(f"[QUIZ_ASSETS][ERROR] task_id={task_id}: {exc}")
@@ -3163,6 +3204,8 @@ def _run_quiz_pipeline(
                 bgm_path=resolved_bgm_path,
                 bgm_volume=effective_bgm_vol,
                 task_id=task_id,
+                target_duration_range=quiz_render_range,
+                short_growth_mode=is_short_growth_quiz,
             )
             engine = QuizEngine(config=quiz_cfg)
             render_result = engine.render()
@@ -3172,8 +3215,8 @@ def _run_quiz_pipeline(
             return _mark_task_failed(
                 task_id,
                 "duration_safety",
-                f"Duração de {dur_val:.2f}s fora da faixa editorial obrigatória para Quiz [60.0s, 70.0s]",
-                details={"actual_duration": dur_val, "target_min": 60.0, "target_max": 70.0},
+                f"Duração de {dur_val:.2f}s fora da faixa editorial obrigatória para Quiz [{quiz_render_range[0]:.1f}s, {quiz_render_range[1]:.1f}s]",
+                details={"actual_duration": dur_val, "target_min": quiz_render_range[0], "target_max": quiz_render_range[1]},
             )
         except ValueError as val_err:
             logger.error(f"[QUIZ_ENGINE][VOICE_ERROR] task_id={task_id}: {val_err}")
@@ -3184,14 +3227,14 @@ def _run_quiz_pipeline(
 
     actual_duration = float(render_result.get("video_duration_sec", 0.0) or render_result.get("duration", 0.0))
 
-    # Quality Gate 3: Duração Editorial Obrigatória para Quizzes (60.0s a 70.0s)
-    if actual_duration < 60.0 or actual_duration > 70.0:
-        logger.warning(f"[QUIZ_PIPELINE][DURATION_VIOLATION] task_id={task_id} dur={actual_duration:.2f}s fora de [60.0s, 70.0s]")
+    # Quality Gate 3: Duração Editorial Obrigatória para Quizzes ([60.0s, 70.0s] padrão ou [28.0s, 52.0s] em short_growth_mode)
+    if actual_duration < quiz_safety_min or actual_duration > quiz_safety_max:
+        logger.warning(f"[QUIZ_PIPELINE][DURATION_VIOLATION] task_id={task_id} dur={actual_duration:.2f}s fora de [{quiz_safety_min:.1f}s, {quiz_safety_max:.1f}s]")
         return _mark_task_failed(
             task_id,
             "duration_safety",
-            f"Duração de {actual_duration:.2f}s fora da faixa editorial obrigatória para Quiz [60.0s, 70.0s]",
-            details={"actual_duration": actual_duration, "target_min": 60.0, "target_max": 70.0},
+            f"Duração de {actual_duration:.2f}s fora da faixa editorial obrigatória para Quiz [{quiz_safety_min:.1f}s, {quiz_safety_max:.1f}s]",
+            details={"actual_duration": actual_duration, "target_min": quiz_safety_min, "target_max": quiz_safety_max},
         )
 
     try:
@@ -3208,6 +3251,8 @@ def _run_quiz_pipeline(
             preset=getattr(params, "monetization_preset", None),
             platform=getattr(params, "platform", None) or "youtube",
             profile_id=task_profile_id,
+            short_growth_mode=is_short_growth_quiz,
+            target_duration_seconds=growth_target_duration,
         )
         params.safety_status = dur_assessment.get("safety_status")
         params.safety_reasons = "; ".join(dur_assessment.get("safety_reasons", []))

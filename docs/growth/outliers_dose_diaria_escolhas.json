@@ -1,0 +1,162 @@
+{
+  "channel": "Dose Diária de Escolhas",
+  "channelId": "UC-6HoUNwajH-tLkK_rlNp9Q",
+  "handle": "@DoseDiáriadeEscolhas",
+  "profileId": "profile-4d18bf9a5d94",
+  "format": "quiz_dilemma",
+  "collectedAt": "2026-12-01",
+  "region": "BR",
+  "language": "pt-BR",
+  "targetAudience": {
+    "gender": "59.5% Feminino / 40.5% Masculino",
+    "topAgeBrackets": "35-44 anos (52.6%) e 25-34 anos (27.6%) — 80.2% entre 25 e 44 anos",
+    "devices": "Celular 58.9% + Smart TV 34.0% (co-viewing 1.37 — família/casal assistindo juntos)",
+    "geography": "Brasil 90.6%, Portugal 2.6%"
+  },
+  "targetDurationSeconds": {
+    "min": 30,
+    "ideal": 40,
+    "max": 48,
+    "hardCap": 52
+  },
+  "monetizationPolicy": "100% YPP Safe (Conteúdo original e variado, títulos únicos baseados no Dilema #1, zero títulos clonados, zero apelo +18/sexual, zero desinformação, declaração de IA transparente)",
+  "coreFormulas": [
+    "Tela dividida vermelho vs. azul com badge 'OU' amarelo gigante e imagem 3D/vibrante de alto contraste já no frame 0,0s",
+    "Título único e concreto ancorado no Dilema #1 (ex.: 'Casa Quitada ou Viajar o Mundo Grátis? 🤯') — nunca título genérico repetido",
+    "Dilemas curtos de 30 a 48 segundos (4 a 5 escolhas rápidas, ~3s por decisão) para elevar % assistida de 37,9% para >= 90%",
+    "Porcentagens gigantes (ex.: 64% vs 36%) com revelação sonora instantânea que provoca debate imediato no sofá (Smart TV) e comentários",
+    "Temas de vida adulta 25-44 anos (dinheiro e liberdade, casa dos sonhos e viagens, família e casal, trabalho e superpoderes do dia a dia)"
+  ],
+  "blockedTitleCliches": [
+    "O QUE VOCÊ PREFERE? Escolhas impossíveis que vão bugar sua mente!",
+    "O QUE VOCÊ PREFERE? Escolhas impossíveis!",
+    "QUAL VOCÊ ESCOLHERIA?",
+    "A verdade revelada!",
+    "A verdade vai te chocar!",
+    "Você não vai acreditar!",
+    "Ep 1",
+    "Parte 1"
+  ],
+  "outliers": [
+    {
+      "rank": 1,
+      "videoId": "neHv7QcyU5A",
+      "url": "https://www.youtube.com/shorts/neHv7QcyU5A",
+      "title": "E aí qual vc prefere ?  #shorts",
+      "channel": "@juliakorgut",
+      "viewsDisplay": "14 mi de visualizações",
+      "age": "há 3 anos",
+      "pillar": "escolha_rapida_cotidiano",
+      "visualHook": "Comparação visual instantânea de 2 opções concretas e desejáveis já no 1º segundo",
+      "whyItWorks": "Dilema imediato sem introdução longa; dispara impulso de escolher e comentar em menos de 2 segundos"
+    },
+    {
+      "rank": 2,
+      "videoId": "Gfod62kF_5g",
+      "url": "https://www.youtube.com/shorts/Gfod62kF_5g",
+      "title": "Minions ou Divertidamente? Qual você prefere? #shorts",
+      "channel": "@kakauchallenge",
+      "viewsDisplay": "11 mi de visualizações",
+      "age": "há 2 anos",
+      "pillar": "duelo_direto_familia",
+      "visualHook": "Personagens 3D extremamente coloridos e saturados em duelo direto A vs B",
+      "whyItWorks": "Título concreto com o dilema #1 explícito (A ou B?) + visual 3D vibrante que chama atenção na Smart TV e celular"
+    },
+    {
+      "rank": 3,
+      "videoId": "2m8-fFRnDEQ",
+      "url": "https://www.youtube.com/shorts/2m8-fFRnDEQ",
+      "title": "QUAL VOCÊ PREFERE ? #shorts #quiz #enquete",
+      "channel": "@QuizMagia",
+      "viewsDisplay": "6,4 mi de visualizações",
+      "age": "há 3 anos",
+      "pillar": "split_screen_porcentagem",
+      "visualHook": "Split-screen vermelho/azul + badge 'OU' central + porcentagens gigantes amarelas (49% / 51%)",
+      "whyItWorks": "Contraste extremo e números apertados (49/51) fazem o espectador discordar e comentar sua escolha"
+    },
+    {
+      "rank": 4,
+      "videoId": "WLLRtorhYtQ",
+      "url": "https://www.youtube.com/shorts/WLLRtorhYtQ",
+      "title": "O QUE VOCÊ PREFERE? Ep15 #shorts #quiz #enquete",
+      "channel": "@QuizMagia",
+      "viewsDisplay": "5,9 mi de visualizações",
+      "age": "há 3 anos",
+      "pillar": "comida_cotidiano",
+      "visualHook": "Split-screen vermelho/azul com comida real hiper-apelativa em close-up",
+      "whyItWorks": "Dilema sensorial imediato que toda a família consegue responder na hora sem esforço cognitivo"
+    },
+    {
+      "rank": 5,
+      "videoId": "1535Uqoqu6c",
+      "url": "https://www.youtube.com/shorts/1535Uqoqu6c",
+      "title": "Papai ou Mamãe? Escolha impossível #shorts",
+      "channel": "@edivertidoaprenderOficial",
+      "viewsDisplay": "2,9 mi de visualizações",
+      "age": "há 1 mês",
+      "pillar": "familia_emocional",
+      "visualHook": "Split-screen 3D/ilustrado super vivo com tensão imediata no frame 0",
+      "whyItWorks": "Tema familiar de alto engajamento emocional + formato recente provando força do nicho em 2026"
+    },
+    {
+      "rank": 6,
+      "videoId": "_4MFqSXb-fo",
+      "url": "https://www.youtube.com/shorts/_4MFqSXb-fo",
+      "title": "O Que Você Prefere",
+      "channel": "@amandinhaminecraft",
+      "viewsDisplay": "2,4 mi de visualizações",
+      "age": "há 1 ano",
+      "pillar": "dinheiro_dilema_moral",
+      "visualHook": "Split-screen vermelho/azul com dilema financeiro vs. sacrifício pessoal",
+      "whyItWorks": "Dinheiro concreto vs. valor pessoal gera debate intenso nos comentários entre adultos e famílias"
+    },
+    {
+      "rank": 7,
+      "videoId": "_pBDZUAsNsc",
+      "url": "https://www.youtube.com/shorts/_pBDZUAsNsc",
+      "title": "jogar uno ou jogar dominó?😁 qual você prefere? #shorts #quiz #nutella",
+      "channel": "@raphaquiz",
+      "viewsDisplay": "2,4 mi de visualizações",
+      "age": "há 2 anos",
+      "pillar": "lazer_casal_familia",
+      "visualHook": "Split-screen coral/ciano com porcentagens 53% / 47% grandes e legíveis",
+      "whyItWorks": "Título nomeia exatamente o Dilema #1 ('jogar uno ou jogar dominó?') — CTR muito superior a títulos genéricos"
+    },
+    {
+      "rank": 8,
+      "videoId": "DQfxxKESwYA",
+      "url": "https://www.youtube.com/shorts/DQfxxKESwYA",
+      "title": "Qual você Prefere?? 🤪🤣🤔 #shorts #quiz",
+      "channel": "@GuiTaylorGames",
+      "viewsDisplay": "604 mil visualizações",
+      "age": "há 9 meses",
+      "pillar": "visual_3d_exagerado",
+      "visualHook": "Split-screen vermelho/azul com imagens 3D/IA dramáticas e saturadas",
+      "whyItWorks": "Estética 3D hiper-expressiva prende o olhar no feed dos Shorts e aumenta 'Continuaram assistindo'"
+    },
+    {
+      "rank": 9,
+      "videoId": "f0UGbPR__Ig",
+      "url": "https://www.youtube.com/shorts/f0UGbPR__Ig",
+      "title": "O Que Você Prefere — Escolhas Difíceis #shorts",
+      "channel": "@edivertidoaprenderOficial",
+      "viewsDisplay": "559 mil visualizações",
+      "age": "há 2 semanas",
+      "pillar": "ritmo_curto_recente",
+      "visualHook": "Molduras grossas de alto contraste com barra visual de decisão rápida",
+      "whyItWorks": "Short muito recente (2 semanas, 559 mil views) confirmando que ritmo curto + bordas fortes ainda viralizam"
+    },
+    {
+      "rank": 10,
+      "videoId": "P8mTPlcqTp4",
+      "url": "https://www.youtube.com/shorts/P8mTPlcqTp4",
+      "title": "O que você prefere?🍮🍩 | Edição Comida #shorts",
+      "channel": "@oluizbtt",
+      "viewsDisplay": "212 mil visualizações",
+      "age": "há 4 anos",
+      "pillar": "edicao_tematica_especifica",
+      "visualHook": "Edição temática fechada ('Edição Comida') com emojis claros no título",
+      "whyItWorks": "Sinalizar o tema específico no título cria identidade por episódio e evita parecer vídeo duplicado"
+    }
+  ]
+}

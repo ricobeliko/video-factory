@@ -2877,19 +2877,25 @@ def build_autonomous_video_params(
     bgm_volume = auto_bgm["volume"]
     bgm_default_mood = auto_bgm.get("default_mood", "neutral")
 
-    is_quiz_fmt = str(profile_format or "").strip().lower() in (
-        const.VIDEO_FORMAT_QUIZ_DILEMMA,
+    norm_pf = str(profile_format or "").strip().lower()
+    norm_ns = str(resolved_narrative_structure or "").strip().lower()
+    is_quiz_paper_fmt = norm_pf == const.VIDEO_FORMAT_QUIZ_PAPER or norm_ns in (
         const.VIDEO_FORMAT_QUIZ_PAPER,
-    ) or str(resolved_narrative_structure or "").strip().lower() in (
-        const.VIDEO_FORMAT_QUIZ_DILEMMA,
-        const.VIDEO_FORMAT_QUIZ_PAPER,
-        const.STRUCTURE_QUIZ_DILEMMA,
         const.STRUCTURE_QUIZ_PAPER,
     )
+    is_quiz_dilemma_fmt = norm_pf == const.VIDEO_FORMAT_QUIZ_DILEMMA or norm_ns in (
+        const.VIDEO_FORMAT_QUIZ_DILEMMA,
+        const.STRUCTURE_QUIZ_DILEMMA,
+        "quiz_dilemmas",
+    )
+    is_quiz_fmt = is_quiz_paper_fmt or is_quiz_dilemma_fmt
     resolved_web_search = False if is_quiz_fmt else bool(ctx.get("web_search", False))
-    resolved_short_growth = False if is_quiz_fmt else bool(ctx.get("short_growth_mode", False))
-    resolved_target_duration = None if is_quiz_fmt else ctx.get("target_duration_seconds")
-    resolved_outliers_file = None if is_quiz_fmt else (ctx.get("outliers_file") or None)
+    resolved_short_growth = False if is_quiz_paper_fmt else bool(ctx.get("short_growth_mode", False))
+    resolved_target_duration = None if is_quiz_paper_fmt else ctx.get("target_duration_seconds")
+    resolved_outliers_file = None if is_quiz_paper_fmt else (ctx.get("outliers_file") or None)
+    if resolved_short_growth and is_quiz_dilemma_fmt:
+        from app.services import short_growth
+        resolved_num_questions = short_growth.resolve_quiz_dilemma_question_count(resolved_target_duration)
 
     params = VideoParams(
         video_subject=topic,

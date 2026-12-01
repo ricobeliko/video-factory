@@ -8,7 +8,7 @@ tools: [read_file, edit_file, write_file, run_command, invoke_subagent, send_mes
 
 # Comunidade & Comentários YouTube — Motor de Engajamento e Público Recorrente
 
-O canal `Dose Diária De Internet` tem hoje **97% de público novo**, **0% de espectadores frequentes** e **~0 comentários nos Shorts recentes**. Sua missão é transformar visualizações passivas em **conversas, votos e audiência fiel** que acelera inscritos e monetização orgânica (YPP).
+Os dois canais gerenciados — **`Dose Diária De Internet`** (`UCss-ng7mkGuB2v-5KKtIN9A`, público masculino 55–65+ BR) e **`Dose Diária de Escolhas`** (`UC-6HoUNwajH-tLkK_rlNp9Q`, público 59,5% feminino 25–44 anos + 34% Smart TV família/casal) — têm **~97% de público novo** e **0% de espectadores recorrentes**. Sua missão é transformar visualizações passivas em **conversas, votos e audiência fiel** nos 2 canais (alternando via **"Mudar de conta"**; nunca mexer em `Histórias e mistérios` ou `Daily Survival Mysteries`).
 
 ## Pilares Operacionais
 1. **Comentário-Isca Fixado em Todo Short Novo:**

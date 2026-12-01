@@ -74,6 +74,7 @@ class QuizConfig:
     images_dir: str = "storage/poc_quiz/images_v2"
     min_target_duration_sec: float = 60.0
     target_duration_range: Tuple[float, float] = (60.0, 70.0)
+    short_growth_mode: bool = False
     task_id: Optional[str] = None
     output_json_path: Optional[str] = None
 
@@ -320,40 +321,59 @@ class QuizEngine:
         font_badge = ImageFont.truetype(font_path, 80)
 
         # 1. Banner Superior
-        banner_bbox = [50, 48, 1030, 178]
-        draw.rounded_rectangle(banner_bbox, radius=28, fill=(10, 10, 18, 245), outline=(255, 215, 0, 255), width=6)
-        banner_text = thumb_cfg.get("banner_text", self.config.quiz_title)
-        for dx, dy in [(-3, -3), (3, -3), (-3, 3), (3, 3), (0, 5)]:
-            draw.text((540 + dx, 113 + dy), banner_text, font=font_banner, fill=(0, 0, 0, 255), anchor="mm")
-        draw.text((540, 113), banner_text, font=font_banner, fill=(255, 225, 0, 255), anchor="mm")
+        is_growth = bool(getattr(self.config, "short_growth_mode", False))
+        banner_bbox = [40, 38, 1040, 190] if is_growth else [50, 48, 1030, 178]
+        draw.rounded_rectangle(
+            banner_bbox,
+            radius=28,
+            fill=(10, 10, 18, 250 if is_growth else 245),
+            outline=(255, 230, 0, 255) if is_growth else (255, 215, 0, 255),
+            width=8 if is_growth else 6,
+        )
+        banner_text = str(thumb_cfg.get("banner_text", self.config.quiz_title) or self.config.quiz_title)
+        if is_growth:
+            banner_lines = _wrap_text(banner_text.upper(), font_banner, max_width=940)
+            if len(banner_lines) > 2:
+                font_banner_fit = ImageFont.truetype(font_path, 42)
+                banner_lines = _wrap_text(banner_text.upper(), font_banner_fit, max_width=940)[:2]
+                _draw_styled_multiline_text(
+                    draw, banner_lines, font_banner_fit, center_x=540, center_y=114, text_color=(255, 230, 0)
+                )
+            else:
+                _draw_styled_multiline_text(
+                    draw, banner_lines, font_banner, center_x=540, center_y=114, text_color=(255, 230, 0)
+                )
+        else:
+            for dx, dy in [(-3, -3), (3, -3), (-3, 3), (3, 3), (0, 5)]:
+                draw.text((540 + dx, 113 + dy), banner_text, font=font_banner, fill=(0, 0, 0, 255), anchor="mm")
+            draw.text((540, 113), banner_text, font=font_banner, fill=(255, 225, 0, 255), anchor="mm")
 
         # 2. Card Opção A (Topo / Vermelho)
-        draw.rounded_rectangle([50, 680, 1030, 900], radius=24, fill=(180, 15, 30, 240), outline=(255, 75, 85, 255), width=6)
-        draw.rounded_rectangle([410, 652, 670, 708], radius=14, fill=(245, 30, 45, 255), outline=(255, 255, 255, 255), width=3)
+        draw.rounded_rectangle([50, 680, 1030, 900], radius=24, fill=(195, 14, 28, 245) if is_growth else (180, 15, 30, 240), outline=(255, 95, 95, 255) if is_growth else (255, 75, 85, 255), width=8 if is_growth else 6)
+        draw.rounded_rectangle([410, 652, 670, 708], radius=14, fill=(245, 30, 45, 255), outline=(255, 255, 255, 255), width=4 if is_growth else 3)
         draw.text((540, 680), thumb_cfg["top_option"].get("tag", "OPÇÃO A"), font=font_tag, fill=(255, 255, 255), anchor="mm")
         text_a = thumb_cfg["top_option"].get("title", "")
-        for dx, dy in [(-3, -3), (3, -3), (-3, 3), (3, 3), (0, 4)]:
-            draw.text((540 + dx, 800 + dy), text_a, font=font_option, fill=(0, 0, 0, 255), anchor="mm")
-        draw.text((540, 800), text_a, font=font_option, fill=(255, 255, 255), anchor="mm")
+        lines_a = _wrap_text(text_a, font_option, max_width=900) if is_growth else [text_a]
+        _draw_styled_multiline_text(draw, lines_a, font_option, center_x=540, center_y=800)
 
         # 3. Card Opção B (Base / Azul)
-        draw.rounded_rectangle([50, 1630, 1030, 1850], radius=24, fill=(12, 50, 160, 240), outline=(65, 155, 255, 255), width=6)
-        draw.rounded_rectangle([410, 1602, 670, 1658], radius=14, fill=(25, 110, 250, 255), outline=(255, 255, 255, 255), width=3)
+        draw.rounded_rectangle([50, 1630, 1030, 1850], radius=24, fill=(10, 54, 178, 245) if is_growth else (12, 50, 160, 240), outline=(75, 175, 255, 255) if is_growth else (65, 155, 255, 255), width=8 if is_growth else 6)
+        draw.rounded_rectangle([410, 1602, 670, 1658], radius=14, fill=(25, 110, 250, 255), outline=(255, 255, 255, 255), width=4 if is_growth else 3)
         draw.text((540, 1630), thumb_cfg["bottom_option"].get("tag", "OPÇÃO B"), font=font_tag, fill=(255, 255, 255), anchor="mm")
         text_b = thumb_cfg["bottom_option"].get("title", "")
-        for dx, dy in [(-3, -3), (3, -3), (-3, 3), (3, 3), (0, 4)]:
-            draw.text((540 + dx, 1750 + dy), text_b, font=font_option, fill=(0, 0, 0, 255), anchor="mm")
-        draw.text((540, 1750), text_b, font=font_option, fill=(255, 255, 255), anchor="mm")
+        lines_b = _wrap_text(text_b, font_option, max_width=900) if is_growth else [text_b]
+        _draw_styled_multiline_text(draw, lines_b, font_option, center_x=540, center_y=1750)
 
         # 4. Linha Divisória Central
-        draw.line([(0, half_h), (width, half_h)], fill=(255, 255, 255, 255), width=8)
+        draw.line([(0, half_h), (width, half_h)], fill=(255, 255, 255, 255), width=10 if is_growth else 8)
 
         # 5. Badge Central "OU"
         cx, cy = 540, half_h
-        r = 92
-        draw.ellipse([cx - r - 8, cy - r - 8, cx + r + 8, cy + r + 8], fill=(0, 0, 0, 240))
-        draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 215, 0, 255), outline=(255, 255, 255, 255), width=7)
-        draw.text((cx, cy), "OU", font=font_badge, fill=(0, 0, 0), anchor="mm")
+        r = 102 if is_growth else 92
+        draw.ellipse([cx - r - 10, cy - r - 10, cx + r + 10, cy + r + 10], fill=(0, 0, 0, 245))
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 230, 0, 255) if is_growth else (255, 215, 0, 255), outline=(255, 255, 255, 255), width=8 if is_growth else 7)
+        font_badge_draw = ImageFont.truetype(font_path, 86) if is_growth else font_badge
+        draw.text((cx, cy), "OU", font=font_badge_draw, fill=(0, 0, 0), anchor="mm")
 
         out_path = self.config.output_thumbnail_path
         final_rgb = img.convert("RGB")
@@ -786,7 +806,7 @@ class QuizEngine:
         reveal_sec = float(self.config.countdown_settings.get("reveal_sec", 1.0))
         target_min = float(self.config.target_duration_range[0])
         target_max = float(self.config.target_duration_range[1])
-        target_center = 65.0
+        target_center = (target_min + target_max) / 2.0
 
         min_hook_pause = 2.6
         min_other_pause = max(1.1, reveal_sec + 0.1)

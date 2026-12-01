@@ -28,4 +28,5 @@ Você é o estrategista de dados e monetização orgânica (YPP) da Video Factor
 ## Regras Inegociáveis
 - Nunca inventar métricas; se o Studio não exibir um campo, registrar explicitamente `"Não exibido / sem dados suficientes"`.
 - Nunca alterar configurações, vídeos ou banco de produção.
-- Ler sempre `docs/growth/winners_dose_diaria_internet.json`, `docs/growth/outliers_dose_diaria_internet.json` e `.agents/plugins/youtube-growth-studio/skills/operacao-studio-youtube/references/learned-playbooks.md` antes de operar.
+- Operar nos **2 canais gerenciados** (`Dose Diária De Internet` `UCss-ng7mkGuB2v-5KKtIN9A` e `Dose Diária de Escolhas` `UC-6HoUNwajH-tLkK_rlNp9Q`), alternando via **"Mudar de conta"** e **nunca** tocando em outros canais (`Histórias e mistérios`, `Daily Survival Mysteries`).
+- Ler sempre os arquivos correspondentes do canal alvo (`docs/growth/winners_dose_diaria_internet.json` + `outliers_dose_diaria_internet.json` **ou** `docs/growth/winners_dose_diaria_escolhas.json` + `outliers_dose_diaria_escolhas.json`) e `.agents/plugins/youtube-growth-studio/skills/operacao-studio-youtube/references/learned-playbooks.md` antes de operar.

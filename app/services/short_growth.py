@@ -68,7 +68,21 @@ _SLUG_OUTLIERS_ALIASES: Dict[str, str] = {
     "dose_diaria_de_internet": "outliers_dose_diaria_internet.json",
     "dose-diaria-internet": "outliers_dose_diaria_internet.json",
     "dose_diaria_internet": "outliers_dose_diaria_internet.json",
+    "dose-diaria-de-escolhas": "outliers_dose_diaria_escolhas.json",
+    "dose_diaria_de_escolhas": "outliers_dose_diaria_escolhas.json",
+    "dose-diaria-escolhas": "outliers_dose_diaria_escolhas.json",
+    "dose_diaria_escolhas": "outliers_dose_diaria_escolhas.json",
+    "profile-4d18bf9a5d94": "outliers_dose_diaria_escolhas.json",
 }
+
+_GENERIC_QUIZ_TITLE_PATTERNS: Tuple[re.Pattern[str], ...] = (
+    re.compile(r"^\s*auto\s*$", re.IGNORECASE),
+    re.compile(r"^\s*qual\s+voc[eê]\s+escolheria\??\s*$", re.IGNORECASE),
+    re.compile(r"^\s*o\s+que\s+voc[eê]\s+prefere\??\s*$", re.IGNORECASE),
+    re.compile(r"escolhas\s+imposs[ií]veis", re.IGNORECASE),
+    re.compile(r"bugar\s+(?:a\s+)?sua\s+mente", re.IGNORECASE),
+    re.compile(r"^\s*dilemas?\s*(imposs[ií]veis)?\s*$", re.IGNORECASE),
+)
 
 
 def normalize_target_duration(target_duration_seconds: Optional[int]) -> int:
@@ -422,4 +436,150 @@ def build_visual_hook_scene1_instructions() -> str:
         "- STRICT YOUTUBE MONETIZATION (YPP GREEN ICON): strictly advertiser-friendly — NO nudity, NO bikinis, "
         "NO sexualized or +18 clickbait, NO graphic gore or medical shock imagery."
     )
+
+
+def resolve_quiz_dilemma_duration_bounds(
+    target_duration_seconds: Optional[int] = None,
+) -> Dict[str, float]:
+    """Calcula a janela editorial e de safety gate para Quiz de Escolhas em short_growth_mode.
+
+    Para o alvo padrão de 40s:
+    - render_min=30.0s, render_max=48.0s (centro=39.0s)
+    - safety_min=28.0s, safety_max=52.0s (aprovado como PASS no quiz_safety_gate)
+    """
+    target = normalize_target_duration(target_duration_seconds)
+    render_min = float(max(24, min(46, target - 10)))
+    render_max = float(max(render_min + 10.0, min(52, target + 8)))
+    safety_min = float(max(20.0, render_min - 2.0))
+    safety_max = float(min(55.0, render_max + 4.0))
+    return {
+        "target_seconds": float(target),
+        "render_min": render_min,
+        "render_max": render_max,
+        "safety_min": safety_min,
+        "safety_max": safety_max,
+    }
+
+
+def resolve_quiz_dilemma_question_count(
+    target_duration_seconds: Optional[int] = None,
+) -> int:
+    """Resolve quantidade ideal de dilemas para atingir a janela curta (30-48s)."""
+    target = normalize_target_duration(target_duration_seconds)
+    if target <= 34:
+        return 4
+    if target <= 46:
+        return 5
+    if target <= 54:
+        return 6
+    return 8
+
+
+def is_generic_quiz_title(title: Optional[str]) -> bool:
+    """Detecta títulos genéricos/clonados de quiz que derrubam CTR e geram risco de repetição no YPP."""
+    clean = str(title or "").strip()
+    if len(clean) < 10:
+        return True
+    return any(pat.search(clean) for pat in _GENERIC_QUIZ_TITLE_PATTERNS)
+
+
+def _humanize_quiz_option_title(raw_text: str) -> str:
+    """Converte títulos em CAIXA ALTA de cards de quiz em frase legível PT-BR para título YouTube."""
+    clean = re.sub(r"\s{2,}", " ", str(raw_text or "").strip(" .,:;!?-–—"))
+    if not clean:
+        return ""
+    if clean.isupper():
+        lower_words = {"de", "da", "do", "das", "dos", "e", "ou", "a", "o", "as", "os", "em", "na", "no", "para", "pra", "por", "com", "sem", "um", "uma"}
+        parts = clean.lower().split()
+        formatted: List[str] = []
+        for idx, word in enumerate(parts):
+            if word in {"r$", "tv", "pix", "vip"}:
+                formatted.append(word.upper())
+            elif idx > 0 and word in lower_words:
+                formatted.append(word)
+            else:
+                formatted.append(word[:1].upper() + word[1:])
+        return " ".join(formatted)
+    return clean
+
+
+def build_quiz_dilemma_unique_title(
+    questions: Optional[List[Dict[str, Any]]],
+    fallback_title: Optional[str] = None,
+    max_chars: int = 58,
+) -> str:
+    """Gera título único e clicável ancorado no Dilema #1 (elimina títulos clonados em quiz_dilemma)."""
+    fb = sanitize_growth_title(str(fallback_title or ""), max_chars=max_chars)
+    if fb and not is_generic_quiz_title(fb):
+        return fb
+
+    if isinstance(questions, list) and questions:
+        first_q = questions[0] if isinstance(questions[0], dict) else {}
+        top_raw = str((first_q.get("top") or {}).get("title") or "").strip()
+        bot_raw = str((first_q.get("bottom") or {}).get("title") or "").strip()
+        top_txt = _humanize_quiz_option_title(top_raw)
+        bot_txt = _humanize_quiz_option_title(bot_raw)
+
+        if top_txt and bot_txt:
+            candidate = f"{top_txt} ou {bot_txt}?"
+            if len(candidate) <= max_chars - 2:
+                return f"{candidate} 🤯"
+            if len(candidate) <= max_chars:
+                return candidate
+            # Compacta mantendo ambos os lados legíveis
+            half_budget = max(12, (max_chars - 6) // 2)
+            t_short = sanitize_growth_title(top_txt, max_chars=half_budget)
+            b_short = sanitize_growth_title(bot_txt, max_chars=half_budget)
+            compact = f"{t_short} ou {b_short}?"
+            return compact[:max_chars].rstrip()
+
+        if top_txt:
+            return sanitize_growth_title(f"{top_txt}? Qual você escolhe?", max_chars=max_chars)
+
+    return fb or "Qual Escolha Você Faria Hoje? 🤯"
+
+
+def build_quiz_dilemma_growth_instructions(
+    outliers_data: Optional[Dict[str, Any]] = None,
+    target_duration_seconds: Optional[int] = None,
+) -> str:
+    """Diretrizes de crescimento orgânico, visual 3D de alto contraste e YPP para quiz_dilemma."""
+    bounds = resolve_quiz_dilemma_duration_bounds(target_duration_seconds)
+    formulas = _extract_core_formulas(outliers_data, limit=4)
+    audience_desc = (
+        "público brasileiro 25 a 44 anos (59,5% feminino, 40,5% masculino) e famílias/casais "
+        "assistindo juntos no celular (58,9%) e Smart TV (34%)"
+    )
+    if isinstance(outliers_data, dict):
+        ta = outliers_data.get("targetAudience")
+        if isinstance(ta, dict):
+            g = ta.get("gender") or ""
+            a = ta.get("topAgeBrackets") or ""
+            d = ta.get("devices") or ""
+            parts = [p for p in (g, a, d) if p]
+            if parts:
+                audience_desc = "; ".join(parts)
+
+    lines: List[str] = [
+        f"\nMODO SHORTS CURTOS & MONETIZAÇÃO YPP (ALVO {int(bounds['render_min'])}-{int(bounds['render_max'])}s):",
+        f"- PÚBLICO-ALVO REAL DO CANAL: {audience_desc}.",
+        "- PILARES VENCEDORES (escolha dilemas concretos, desejáveis e fáceis de debater em família/casal na Smart TV): "
+        "(1) dinheiro real e liberdade financeira (quitar casa, salário fixo vs prêmio), "
+        "(2) casa dos sonhos, viagens e conforto, (3) família, casal e convivência divertida, "
+        "(4) trabalho, rotina e tempo livre, (5) superpoderes úteis no cotidiano.",
+        "- PROIBIDO (YPP ÍCONE VERDE): ZERO temas sexuais/+18, ZERO 'atriz mais bonita' ou apelo corporal/biquíni, ZERO violência gráfica ou desinformação.",
+        "- RITMO ULTRACURTO: cada narração deve ter de 8 a 12 palavras diretas e impactantes (sem enrolação), "
+        "e o Dilema #1 deve ser o MAIS IRRESISTÍVEL E CLICÁVEL do vídeo (é a capa viva nos 0-2 segundos!).",
+        "- TÍTULO ÚNICO OBRIGATÓRIO ('quiz_title'): escreva um título curto e concreto (25-55 caracteres) baseado EXATAMENTE no Dilema #1 "
+        "(ex.: 'Casa Quitada ou Viajar o Mundo Grátis? 🤯'). NUNCA use títulos genéricos clonados como "
+        "'O QUE VOCÊ PREFERE? Escolhas impossíveis' ou 'QUAL VOCÊ ESCOLHERIA?'.",
+        "- IMAGENS DE ALTO IMPACTO VISUAL ('image_query' em inglês): descreva cenas hiper-vívidas, luminosas, "
+        "com estética 3D / cinematográfica vibrante, alto contraste, 1 único objeto/cenário focal gigante e fácil de reconhecer em 1 segundo "
+        "(ex.: 'luxury modern beach house glowing sunset vibrant 3d dramatic lighting', 'stack of golden cash banknotes glowing studio lighting').",
+    ]
+    if formulas:
+        lines.append("- Fórmulas de outliers BR validadas:")
+        for f in formulas:
+            lines.append(f"  * {f}")
+    return "\n".join(lines) + "\n"
 

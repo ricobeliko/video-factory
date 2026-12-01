@@ -1390,8 +1390,8 @@ def update_profile_editorial_settings(
         raw_sg = editorial_data["short_growth_mode"]
         if not isinstance(raw_sg, bool):
             raise ValueError(f"Campo 'short_growth_mode' deve ser booleano (recebido: {raw_sg!r}).")
-        if raw_sg and is_quiz_profile(clean_id, db_path=db_path):
-            raise ValueError("Modo de crescimento de Shorts não se aplica a canais de Quiz.")
+        if raw_sg and is_quiz_paper_profile(clean_id, db_path=db_path):
+            raise ValueError("Modo de crescimento de Shorts não se aplica a canais de Quiz de Papel.")
         current_settings.editorial.short_growth_mode = raw_sg
 
     if "target_duration_seconds" in editorial_data:
@@ -1994,7 +1994,7 @@ def get_generation_profile_context(
         "growth_mode": profile.get("growth_mode") or fallback_growth,
         "topic_brief": settings.editorial.topic_brief or "",
         "web_search": bool(settings.editorial.web_search),
-        "short_growth_mode": False if resolved_format in (const.VIDEO_FORMAT_QUIZ_DILEMMA, const.VIDEO_FORMAT_QUIZ_PAPER) else bool(settings.editorial.short_growth_mode),
+        "short_growth_mode": False if resolved_format == const.VIDEO_FORMAT_QUIZ_PAPER else bool(settings.editorial.short_growth_mode),
         "target_duration_seconds": settings.editorial.target_duration_seconds,
         "outliers_file": settings.editorial.outliers_file or None,
         "content_style": settings.editorial.content_style or "",
@@ -2362,6 +2362,24 @@ def get_all_channel_filter_options(db_path: Optional[str] = None, upcoming_posts
 
     sorted_discovered = sorted(list(discovered))
     return options + sorted_discovered
+
+
+def is_quiz_paper_profile(profile_id: str, db_path: Optional[str] = None) -> bool:
+    """Verifica se o perfil/canal está configurado especificamente com formato quiz_paper."""
+    clean_id = str(profile_id or "").strip()
+    if not clean_id:
+        return False
+    try:
+        ctx = get_generation_profile_context(clean_id, db_path=db_path)
+        return ctx.get("video_format") in (const.VIDEO_FORMAT_QUIZ_PAPER, "quiz_paper")
+    except Exception:
+        try:
+            settings = get_profile_settings(clean_id, db_path=db_path)
+            raw_fmt = str(settings.editorial.video_format or "").strip().lower()
+            raw_style = str(settings.editorial.narrative_structure or settings.editorial.content_style or "").strip().lower()
+            return raw_fmt.startswith("quiz_paper") or raw_style.startswith("quiz_paper")
+        except Exception:
+            return False
 
 
 def is_quiz_profile(profile_id: str, db_path: Optional[str] = None) -> bool:

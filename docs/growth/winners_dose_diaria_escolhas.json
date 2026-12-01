@@ -1,0 +1,77 @@
+{
+  "channel": "Dose Diária de Escolhas",
+  "channelId": "UC-6HoUNwajH-tLkK_rlNp9Q",
+  "handle": "@DoseDiáriadeEscolhas",
+  "profileId": "profile-4d18bf9a5d94",
+  "format": "quiz_dilemma",
+  "auditedAt": "2026-12-01",
+  "baseline28d": {
+    "subscribersTotal": 72,
+    "subscribersDelta28d": 15,
+    "views28d": 7042,
+    "watchTimeHours28d": 14.3,
+    "views48h": 1946,
+    "totalPublishedShorts": 305,
+    "totalLongVideos": 0,
+    "viewedPercent": 25.8,
+    "swipedAwayPercent": 74.2,
+    "latestShortAvgViewedPercent": 37.9,
+    "latestShortDurationSec": 66,
+    "advancedModeCtrPercent": 0.9,
+    "advancedModeImpressions28d": 3726,
+    "returningViewersPercent": 0.0,
+    "newViewersPercent": 97.6
+  },
+  "audienceInsights28d": {
+    "gender": {
+      "femalePercent": 59.5,
+      "malePercent": 40.5
+    },
+    "age": {
+      "13_17": 10.7,
+      "18_24": 0.0,
+      "25_34": 27.6,
+      "35_44": 52.6,
+      "45_54": 9.1,
+      "55_plus": 0.0
+    },
+    "topCountries": [
+      { "country": "Brasil", "percent": 90.6 },
+      { "country": "Portugal", "percent": 2.6 }
+    ],
+    "devices": {
+      "mobilePercent": 58.9,
+      "tvPercent": 34.0,
+      "tvCoViewingFactor": 1.37
+    }
+  },
+  "yppStatus": {
+    "subscribers": "72 / 1000 (500 nível 1)",
+    "validShortsViews90d": 7400,
+    "uploadsLast90d": "3 / 3",
+    "notifyWhenEligibleEnabled": true,
+    "twoStepVerificationPending": true,
+    "thirdPartyLegacyVideos": 0,
+    "repetitiveContentRisk": "ALTO enquanto títulos forem clonados ('O QUE VOCÊ PREFERE? Escolhas impossíveis...') e volume for ~10/dia; MITIGADO ao ativar short_growth_mode (título único por Dilema #1, 30-48s, cadência controlada)"
+  },
+  "winningThemesForAudience": [
+    "Dinheiro real & liberdade (quitar a casa vs. viajar o mundo, aposentadoria antecipada, salário fixo vs. prêmio único)",
+    "Casa dos sonhos, viagens & conforto (praia vs. serra, casa própria quitada vs. morar na Europa, carro zero vs. reforma total)",
+    "Família, casal & convivência (dilemas leves e divertidos para responder junto na Smart TV)",
+    "Trabalho, rotina & tempo livre (trabalhar 3 dias por semana vs. ganhar o dobro, nunca mais pegar trânsito vs. nunca mais lavar louça)",
+    "Superpoderes úteis no dia a dia (ler mentes da família vs. voltar 10 anos no tempo, comer sem engordar vs. dormir 2h e acordar descansado)"
+  ],
+  "blockedThemesAndPractices": [
+    "NUNCA usar 'mulheres, atriz + bonita' ou qualquer apelo sexual/+18/biquíni (desalinhado do público 59,5% feminino e risco de ícone amarelo YPP)",
+    "NUNCA repetir o mesmo título genérico ('O QUE VOCÊ PREFERE? Escolhas impossíveis...')",
+    "NUNCA gerar Shorts de 60-70s com 8 dilemas lentos quando short_growth_mode estiver ativo (derruba retenção para ~38%)",
+    "Evitar spam de 8-10 uploads diários em canal de 72 inscritos; manter cadência sustentável de 2 a 3 Shorts/dia de altíssima qualidade"
+  ],
+  "targetsNext30d": {
+    "viewedPercentTarget": ">= 55% (meta longo prazo >= 65%)",
+    "avgViewedPercentTarget": ">= 85% (meta longo prazo >= 95%)",
+    "ctrPercentTarget": ">= 3.5% (saindo de 0.9%)",
+    "durationSecondsTarget": "30-48s (alvo 40s, 5 dilemas rápidos)",
+    "communityActions": "1 comentário-isca fixado em todo Short novo + 3 enquetes/semana na aba Posts"
+  }
+}

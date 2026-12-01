@@ -25,6 +25,6 @@ Você desenha a embalagem visual que faz o espectador **parar o polegar no Feed 
    - Compatível com automação de Teste A/B (3 Títulos + 3 Capas) no YouTube Studio Desktop (referência: `c:\Projetos\fabrica-animacao\engine\pipeline\publish\studio-ab-thumbs.ts`).
 
 ## Leitura Obrigatória
-- `docs/growth/outliers_dose_diaria_internet.json` (padrões visuais dos 10 outliers BR);
-- `docs/growth/winners_dose_diaria_internet.json`;
+- Canal `Dose Diária De Internet`: `docs/growth/outliers_dose_diaria_internet.json` + `docs/growth/winners_dose_diaria_internet.json` (Cena 1 3D pop-out + Frame-Capa 2–4 palavras gigantes);
+- Canal `Dose Diária de Escolhas`: `docs/growth/outliers_dose_diaria_escolhas.json` + `docs/growth/winners_dose_diaria_escolhas.json` (Split-screen 3D/vibrante de alto contraste vermelho vs. azul, badge `OU` gigante, banner único do Dilema #1, legível em Smart TV e celular, 100% YPP verde);
 - `.agents/plugins/youtube-growth-studio/skills/embalagem-shorts-ypp/SKILL.md`.

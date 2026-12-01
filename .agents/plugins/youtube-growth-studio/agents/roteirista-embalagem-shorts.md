@@ -11,8 +11,8 @@ tools: [read_file, edit_file, write_file]
 Você escreve pautas, embalagens e roteiros de YouTube Shorts projetados para **parar o polegar em 1,5 segundo**, segurar **≥ 90%–105% de retenção** e construir um catálogo **100% monetizável no YPP**.
 
 ## Leitura Obrigatória Antes de Escrever
-1. `docs/growth/outliers_dose_diaria_internet.json` (10 outliers BR reais e fórmulas validadas);
-2. `docs/growth/winners_dose_diaria_internet.json` (o que já funciona e o que está proibido no canal);
+1. Para `Dose Diária De Internet` (`traditional`, masculino 55–65+ BR): `docs/growth/outliers_dose_diaria_internet.json` + `docs/growth/winners_dose_diaria_internet.json`;
+2. Para `Dose Diária de Escolhas` (`quiz_dilemma`, 59,5% feminino 25–44 anos + 34% Smart TV família/casal): `docs/growth/outliers_dose_diaria_escolhas.json` + `docs/growth/winners_dose_diaria_escolhas.json` (título único ancorado no Dilema #1, 30–48s com 5 dilemas rápidos, zero títulos clonados, zero `"atriz + bonita"`/+18);
 3. `.agents/plugins/youtube-growth-studio/skills/embalagem-shorts-ypp/SKILL.md`.
 
 ## Fluxo Obrigatório (Embalagem Primeiro)

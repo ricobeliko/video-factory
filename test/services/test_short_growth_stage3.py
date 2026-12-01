@@ -400,6 +400,171 @@ class TestShortGrowthStage3(unittest.TestCase):
         # Mantém diretrizes gerais de naturalidade e rigor factual
         self.assertIn("NÃO invente fatos", prompt_on)
 
+    def test_12_escolhas_outliers_and_unique_title_from_dilemma1(self):
+        data = short_growth.load_channel_outliers(profile_id="profile-4d18bf9a5d94")
+        self.assertIsNotNone(data)
+        self.assertEqual(data.get("channel"), "Dose Diária de Escolhas")
+        self.assertEqual(len(data.get("outliers", [])), 10)
+
+        dilemmas = [
+            {
+                "id": "q1",
+                "top": {"title": "CASA PRÓPRIA QUITADA"},
+                "bottom": {"title": "VIAJAR O MUNDO GRÁTIS"},
+            }
+        ]
+        # Título genérico clonado é substituído por título único do Dilema #1
+        title = short_growth.build_quiz_dilemma_unique_title(
+            dilemmas,
+            fallback_title="O QUE VOCÊ PREFERE? Escolhas impossíveis que vão bugar sua mente!",
+        )
+        self.assertIn("Casa Própria Quitada", title)
+        self.assertIn("Viajar o Mundo Grátis", title)
+        self.assertNotIn("bugar", title.lower())
+        self.assertLessEqual(len(title), 58)
+
+        # Duração e contagem de dilemas para alvo 40s
+        bounds = short_growth.resolve_quiz_dilemma_duration_bounds(40)
+        self.assertEqual((bounds["render_min"], bounds["render_max"]), (30.0, 48.0))
+        self.assertEqual((bounds["safety_min"], bounds["safety_max"]), (28.0, 52.0))
+        self.assertEqual(short_growth.resolve_quiz_dilemma_question_count(40), 5)
+        self.assertEqual(short_growth.resolve_quiz_dilemma_question_count(32), 4)
+
+    def test_13_quiz_dilemma_allows_short_growth_while_quiz_paper_stays_blocked(self):
+        with patch.object(operator_console, "require_primary_instance", return_value=None):
+            dilemma_prof = profile_manager.create_profile(
+                name="Dose Diária de Escolhas Teste",
+                niche="escolhas",
+                db_path=self.db_path,
+            )
+            d_settings = profile_manager.get_profile_settings(dilemma_prof["id"], db_path=self.db_path)
+            d_settings.editorial.video_format = "quiz_dilemma"
+            profile_manager.update_profile_settings(dilemma_prof["id"], d_settings, db_path=self.db_path)
+
+            updated = profile_manager.update_profile_editorial_settings(
+                dilemma_prof["id"],
+                {
+                    "short_growth_mode": True,
+                    "target_duration_seconds": 40,
+                    "outliers_file": "docs/growth/outliers_dose_diaria_escolhas.json",
+                },
+                db_path=self.db_path,
+            )
+            self.assertTrue(updated.short_growth_mode)
+            self.assertEqual(updated.target_duration_seconds, 40)
+
+            # web_search continua proibido para quiz_dilemma
+            with self.assertRaises(ValueError):
+                profile_manager.update_profile_editorial_settings(
+                    dilemma_prof["id"],
+                    {"web_search": True},
+                    db_path=self.db_path,
+                )
+
+        ctx = profile_manager.get_generation_profile_context(dilemma_prof["id"], db_path=self.db_path)
+        self.assertTrue(ctx["short_growth_mode"])
+        self.assertEqual(ctx["target_duration_seconds"], 40)
+
+    def test_14_quiz_safety_gate_duration_passes_short_window_only_when_enabled(self):
+        from app.services import quiz_safety_gate
+        from app.models import const
+
+        # Legado (short_growth_mode=False): 39.5s fica em REVIEW
+        res_legacy = quiz_safety_gate.evaluate_quiz_duration_safety(
+            task_id="task-quiz-legacy-39s",
+            actual_duration=39.5,
+            platform="youtube",
+            short_growth_mode=False,
+            db_path=self.db_path,
+        )
+        self.assertEqual(res_legacy["safety_status"], const.SAFETY_STATUS_REVIEW)
+
+        # Opt-in (short_growth_mode=True, target=40s): 39.5s é PASS
+        res_short = quiz_safety_gate.evaluate_quiz_duration_safety(
+            task_id="task-quiz-short-39s",
+            actual_duration=39.5,
+            platform="youtube",
+            short_growth_mode=True,
+            target_duration_seconds=40,
+            db_path=self.db_path,
+        )
+        self.assertEqual(res_short["safety_status"], const.SAFETY_STATUS_PASS)
+
+        # Opt-in mas abaixo de 15s continua BLOCK
+        res_too_short = quiz_safety_gate.evaluate_quiz_duration_safety(
+            task_id="task-quiz-short-12s",
+            actual_duration=12.0,
+            platform="youtube",
+            short_growth_mode=True,
+            target_duration_seconds=40,
+            db_path=self.db_path,
+        )
+        self.assertEqual(res_too_short["safety_status"], const.SAFETY_STATUS_BLOCK)
+
+    def test_15_quiz_engine_pause_plan_centers_on_short_window_and_preserves_legacy_65s(self):
+        from scripts.poc_quiz_render import QuizConfig, QuizEngine
+
+        voice_5 = [
+            {"dur_voice": 4.2, "is_hook": True, "dur_hook": 2.4},
+            {"dur_voice": 4.0, "is_hook": False, "dur_hook": 0.0},
+            {"dur_voice": 4.0, "is_hook": False, "dur_hook": 0.0},
+            {"dur_voice": 4.1, "is_hook": False, "dur_hook": 0.0},
+            {"dur_voice": 4.2, "is_hook": False, "dur_hook": 0.0},
+        ]
+        cfg_short = QuizConfig(
+            output_video_path=os.path.join(self._tmp.name, "short.mp4"),
+            output_thumbnail_path=os.path.join(self._tmp.name, "short.jpg"),
+            temp_dir=os.path.join(self._tmp.name, "tmp_short"),
+            images_dir=os.path.join(self._tmp.name, "img_short"),
+            min_target_duration_sec=30.0,
+            target_duration_range=(30.0, 48.0),
+            short_growth_mode=True,
+        )
+        plan_short = QuizEngine(cfg_short).calculate_pause_plan(voice_5)
+        self.assertGreaterEqual(plan_short["total_duration"], 30.0)
+        self.assertLessEqual(plan_short["total_duration"], 48.0)
+        self.assertAlmostEqual(plan_short["total_duration"], 39.0, delta=0.5)
+
+        cfg_legacy = QuizConfig(
+            output_video_path=os.path.join(self._tmp.name, "legacy.mp4"),
+            output_thumbnail_path=os.path.join(self._tmp.name, "legacy.jpg"),
+            temp_dir=os.path.join(self._tmp.name, "tmp_legacy"),
+            images_dir=os.path.join(self._tmp.name, "img_legacy"),
+            min_target_duration_sec=60.0,
+            target_duration_range=(60.0, 70.0),
+            short_growth_mode=False,
+        )
+        plan_legacy = QuizEngine(cfg_legacy).calculate_pause_plan(voice_5)
+        self.assertAlmostEqual(plan_legacy["total_duration"], 65.0, delta=0.5)
+
+    def test_16_quiz_generator_and_assets_short_growth_prompt_and_pop_out_3d(self):
+        import io
+        from PIL import Image
+        from app.services.quiz_generator import QuizContentGenerator
+        from app.services.quiz_assets import QuizAssetManager
+
+        gen = QuizContentGenerator()
+        prompt_on = gen._build_generation_prompt(
+            niche="escolhas",
+            format_type="subjective",
+            num_questions=4,
+            quiz_title=None,
+            closing_type="engagement_cta",
+            short_growth_mode=True,
+            target_duration_seconds=40,
+            outliers_file="docs/growth/outliers_dose_diaria_escolhas.json",
+        )
+        self.assertIn("MODO SHORTS CURTOS", prompt_on)
+        self.assertIn("59.5% Feminino", prompt_on)
+        self.assertIn("ZERO temas sexuais/+18", prompt_on)
+        self.assertIn("TÍTULO ÚNICO OBRIGATÓRIO", prompt_on)
+
+        # pop_out_3d em QuizAssetManager.prepare_image funciona sem erro e preserva resolução
+        buf = io.BytesIO()
+        Image.new("RGB", (800, 600), (180, 60, 40)).save(buf, format="JPEG")
+        img_out = QuizAssetManager.prepare_image(buf.getvalue(), pop_out_3d=True)
+        self.assertEqual(img_out.size, QuizAssetManager.TARGET_RESOLUTION)
+
 
 if __name__ == "__main__":
     unittest.main()

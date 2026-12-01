@@ -836,10 +836,13 @@ def evaluate_quiz_duration_safety(
     profile_id: Optional[str] = None,
     channel_id: Optional[str] = None,
     db_path: Optional[str] = None,
+    short_growth_mode: Optional[bool] = None,
+    target_duration_seconds: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
     Reavalia a segurança da tarefa pós-render para vídeos do Quiz.
     Preserva a faixa técnica do YouTube Shorts (15s a 180s) e valida conformidade editorial.
+    Quando short_growth_mode=True (opt-in para quiz_dilemma), aprova a faixa curta (ex.: 28s-52s) como PASS.
     """
     assessment = get_safety_assessment(task_id, db_path=db_path)
     preset_spec = get_preset_spec(preset or (assessment.get("preset") if assessment else None))
@@ -871,6 +874,28 @@ def evaluate_quiz_duration_safety(
     if not clean_platform:
         clean_platform = "youtube"
 
+    # Resolve janela editorial: padrão [60.0s, 70.0s], ou curta [28.0s, 52.0s] quando short_growth_mode=True
+    resolved_short_growth = short_growth_mode
+    resolved_target_dur = target_duration_seconds
+    if resolved_short_growth is None and profile_id:
+        try:
+            ctx = profile_manager.get_generation_profile_context(profile_id, db_path=db_path)
+            if ctx.get("video_format") == const.VIDEO_FORMAT_QUIZ_DILEMMA:
+                resolved_short_growth = bool(ctx.get("short_growth_mode", False))
+                if resolved_target_dur is None:
+                    resolved_target_dur = ctx.get("target_duration_seconds")
+        except Exception:
+            resolved_short_growth = False
+
+    if resolved_short_growth:
+        from app.services import short_growth
+        bounds = short_growth.resolve_quiz_dilemma_duration_bounds(resolved_target_dur)
+        editorial_min = bounds["safety_min"]
+        editorial_max = bounds["safety_max"]
+    else:
+        editorial_min = 60.0
+        editorial_max = 70.0
+
     if clean_platform == "youtube":
         if actual_duration < 15.0:
             reasons.append(f"Duração de {actual_duration:.1f}s insuficiente para YouTube Shorts (< 15s)")
@@ -880,9 +905,9 @@ def evaluate_quiz_duration_safety(
                 f"Duração de {actual_duration:.1f}s excede o limite oficial de 180s (3 minutos) do YouTube Shorts"
             )
             status = const.SAFETY_STATUS_BLOCK
-        elif actual_duration < 60.0 or actual_duration > 70.0:
+        elif actual_duration < editorial_min or actual_duration > editorial_max:
             reasons.append(
-                f"Duração de {actual_duration:.1f}s fora da faixa editorial recomendada para Quiz [60.0s, 70.0s]"
+                f"Duração de {actual_duration:.1f}s fora da faixa editorial recomendada para Quiz [{editorial_min:.1f}s, {editorial_max:.1f}s]"
             )
             if status != const.SAFETY_STATUS_BLOCK:
                 status = const.SAFETY_STATUS_REVIEW

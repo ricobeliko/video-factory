@@ -609,6 +609,11 @@ class UpdateEditorialSettingsRequest(BaseModel):
         None,
         description="Caminho relativo opcional do banco JSON de outliers do canal (ex.: docs/growth/outliers_dose_diaria_internet.json)",
     )
+    topic_brief: Optional[str] = Field(
+        None,
+        max_length=1500,
+        description="Briefing editorial / diretriz de temas e público-alvo do canal",
+    )
 
 
 class UpdateSchedulerSettingsRequest(BaseModel):
@@ -1192,7 +1197,7 @@ def update_channel_editorial(
         old_editorial = old_settings.editorial.model_dump()
         res = profile_manager.update_profile_editorial_settings(clean_p, e_dict, db_path=db_path)
         new_editorial = res.model_dump()
-        for tracked_field in ("web_search", "short_growth_mode", "target_duration_seconds", "outliers_file"):
+        for tracked_field in ("web_search", "short_growth_mode", "target_duration_seconds", "outliers_file", "topic_brief"):
             if tracked_field in e_dict and old_editorial.get(tracked_field) != new_editorial.get(tracked_field):
                 operator_console.log_operational_event(
                     component="profile_manager",

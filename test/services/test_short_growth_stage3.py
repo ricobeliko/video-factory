@@ -447,11 +447,13 @@ class TestShortGrowthStage3(unittest.TestCase):
                     "short_growth_mode": True,
                     "target_duration_seconds": 40,
                     "outliers_file": "docs/growth/outliers_dose_diaria_escolhas.json",
+                    "topic_brief": "Quiz rápido 30-48s para público 25-44 anos.",
                 },
                 db_path=self.db_path,
             )
             self.assertTrue(updated.short_growth_mode)
             self.assertEqual(updated.target_duration_seconds, 40)
+            self.assertEqual(updated.topic_brief, "Quiz rápido 30-48s para público 25-44 anos.")
 
             # web_search continua proibido para quiz_dilemma
             with self.assertRaises(ValueError):

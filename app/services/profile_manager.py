@@ -1414,6 +1414,17 @@ def update_profile_editorial_settings(
         else:
             current_settings.editorial.outliers_file = raw_of.strip()
 
+    if "topic_brief" in editorial_data:
+        raw_tb = editorial_data["topic_brief"]
+        if raw_tb is None:
+            current_settings.editorial.topic_brief = ""
+        elif not isinstance(raw_tb, str):
+            raise ValueError(f"Campo 'topic_brief' deve ser string (recebido: {raw_tb!r}).")
+        elif len(raw_tb.strip()) > 1500:
+            raise ValueError("Campo 'topic_brief' excede o limite máximo de 1500 caracteres.")
+        else:
+            current_settings.editorial.topic_brief = raw_tb.strip()
+
     update_profile_settings(clean_id, current_settings, db_path=db_path)
     return current_settings.editorial
 

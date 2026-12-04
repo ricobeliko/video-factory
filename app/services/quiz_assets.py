@@ -21,6 +21,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -342,6 +343,66 @@ class QuizAssetManager:
         }
         return raw_bytes, meta
 
+    _QUERY_STYLE_NOISE = {
+        "3d", "render", "rendered", "cgi", "vibrant", "dramatic", "lighting",
+        "glowing", "cinematic", "high", "contrast", "studio", "pop-out", "popout",
+        "hyper-realistic", "hyperrealistic", "realistic", "photorealistic",
+        "4k", "8k", "hd", "uhd", "neon", "abstract", "ultra", "detailed",
+        "epic", "surreal", "aesthetic", "vivid", "bright", "stunning", "illustration",
+    }
+    _QUERY_STOPWORDS = {
+        "a", "an", "the", "of", "in", "on", "at", "to", "for", "with", "and", "or", "by", "from", "into",
+    }
+
+    @classmethod
+    def _build_fallback_search_queries(cls, query: str) -> List[str]:
+        """Gera cascata curta de queries concretas (remove ruído de estilo que falha no Pexels/Pixabay)."""
+        raw = str(query or "").strip()
+        if not raw:
+            return []
+        tokens = [t for t in re.split(r"[\s,;|/]+", raw) if t]
+        cleaned_tokens = [
+            t for t in tokens
+            if t.lower().strip(".,!?()\"'") not in cls._QUERY_STYLE_NOISE
+        ]
+        content_tokens = [
+            t for t in cleaned_tokens
+            if t.lower().strip(".,!?()\"'") not in cls._QUERY_STOPWORDS
+        ]
+
+        candidates: List[str] = []
+        seen = set()
+
+        def _push(parts: List[str]) -> None:
+            q = " ".join(parts).strip()
+            key = q.lower()
+            if q and key not in seen:
+                seen.add(key)
+                candidates.append(q)
+
+        # 1. Query limpa com até 4 palavras concretas (ideal para Pexels/Pixabay)
+        if content_tokens:
+            _push(content_tokens[:4])
+        elif cleaned_tokens:
+            _push(cleaned_tokens[:4])
+
+        # 2. Query original (caso já fosse curta e diferente)
+        if len(tokens) <= 4:
+            _push(tokens)
+
+        # 3. 2 palavras-chave principais
+        if len(content_tokens) >= 2:
+            _push(content_tokens[:2])
+        if len(content_tokens) >= 3:
+            _push([content_tokens[0], content_tokens[-1]])
+
+        # 4. 1 substantivo concreto forte (evita cartão liso sem foto)
+        strong_single = [t for t in content_tokens if len(t) >= 4]
+        if strong_single:
+            _push([strong_single[0]])
+
+        return candidates
+
     def resolve_option_image(
         self,
         query: str,
@@ -355,8 +416,8 @@ class QuizAssetManager:
     ) -> ImageProvenance:
         """
         Resolve uma imagem para uma opção de quiz:
-        1. Tenta Pexels (deduplicado).
-        2. Tenta Pixabay se disponível (deduplicado).
+        1. Tenta Pexels (deduplicado) com cascata de queries concretas limpas.
+        2. Tenta Pixabay se disponível (deduplicado) com cascata de queries concretas limpas.
         3. Se falhar, usa fallback visual estilizado.
         4. Redimensiona/recorta em 1200x1066.
         5. Salva em disco e registra proveniência.
@@ -365,18 +426,26 @@ class QuizAssetManager:
 
         raw_bytes: Optional[bytes] = None
         meta: Optional[Dict[str, Any]] = None
+        resolved_query = query
 
-        # 1. Pexels
-        if query:
-            res = self._search_pexels(query, task_used_ids)
+        search_queries = self._build_fallback_search_queries(query)
+
+        # 1. Pexels (cascata concreta antes de desistir)
+        for cand_q in search_queries:
+            res = self._search_pexels(cand_q, task_used_ids)
             if res:
                 raw_bytes, meta = res
+                resolved_query = cand_q
+                break
 
         # 2. Pixabay (se Pexels não encontrou)
-        if not raw_bytes and query:
-            res = self._search_pixabay(query, task_used_ids)
-            if res:
-                raw_bytes, meta = res
+        if not raw_bytes:
+            for cand_q in search_queries:
+                res = self._search_pixabay(cand_q, task_used_ids)
+                if res:
+                    raw_bytes, meta = res
+                    resolved_query = cand_q
+                    break
 
         # 3. Fallback estilizado
         if not raw_bytes:
@@ -398,7 +467,7 @@ class QuizAssetManager:
             asset_id=asset_id,
             provider=meta["provider"],
             content_hash=content_hash,
-            query=query,
+            query=resolved_query,
             source_url=meta.get("source_url", ""),
         )
 
@@ -412,7 +481,7 @@ class QuizAssetManager:
             content_hash=content_hash,
             local_path=dest_path.replace("\\", "/"),
             resolution=self.TARGET_RESOLUTION,
-            query=query,
+            query=resolved_query,
             question_id=question_id,
             option_slot=slot,
             status="READY",

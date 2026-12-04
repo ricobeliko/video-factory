@@ -508,11 +508,11 @@ def build_quiz_dilemma_unique_title(
     fallback_title: Optional[str] = None,
     max_chars: int = 58,
 ) -> str:
-    """Gera título único e clicável ancorado no Dilema #1 (elimina títulos clonados em quiz_dilemma)."""
-    fb = sanitize_growth_title(str(fallback_title or ""), max_chars=max_chars)
-    if fb and not is_generic_quiz_title(fb):
-        return fb
+    """Gera título único e clicável SEMPRE ancorado no Dilema #1 (Opção A vs Opção B).
 
+    Garante 100% de coerência entre o título do YouTube, o banner superior da capa
+    e o primeiro dilema exibido na tela (0,0s–2,0s), maximizando CTR e retenção.
+    """
     if isinstance(questions, list) and questions:
         first_q = questions[0] if isinstance(questions[0], dict) else {}
         top_raw = str((first_q.get("top") or {}).get("title") or "").strip()
@@ -526,17 +526,22 @@ def build_quiz_dilemma_unique_title(
                 return f"{candidate} 🤯"
             if len(candidate) <= max_chars:
                 return candidate
-            # Compacta mantendo ambos os lados legíveis
+            # Compacta mantendo ambos os lados legíveis e sempre encerrando com '?'
             half_budget = max(12, (max_chars - 6) // 2)
             t_short = sanitize_growth_title(top_txt, max_chars=half_budget)
             b_short = sanitize_growth_title(bot_txt, max_chars=half_budget)
             compact = f"{t_short} ou {b_short}?"
-            return compact[:max_chars].rstrip()
+            if len(compact) > max_chars:
+                compact = compact[: max_chars - 1].rstrip(" -–—:|,.;?") + "?"
+            return compact
 
         if top_txt:
             return sanitize_growth_title(f"{top_txt}? Qual você escolhe?", max_chars=max_chars)
 
-    return fb or "Qual Escolha Você Faria Hoje? 🤯"
+    fb = sanitize_growth_title(str(fallback_title or ""), max_chars=max_chars)
+    if fb and not is_generic_quiz_title(fb):
+        return fb
+    return "Qual Escolha Você Faria Hoje? 🤯"
 
 
 def build_quiz_dilemma_growth_instructions(
@@ -568,14 +573,15 @@ def build_quiz_dilemma_growth_instructions(
         "(2) casa dos sonhos, viagens e conforto, (3) família, casal e convivência divertida, "
         "(4) trabalho, rotina e tempo livre, (5) superpoderes úteis no cotidiano.",
         "- PROIBIDO (YPP ÍCONE VERDE): ZERO temas sexuais/+18, ZERO 'atriz mais bonita' ou apelo corporal/biquíni, ZERO violência gráfica ou desinformação.",
-        "- RITMO ULTRACURTO: cada narração deve ter de 8 a 12 palavras diretas e impactantes (sem enrolação), "
-        "e o Dilema #1 deve ser o MAIS IRRESISTÍVEL E CLICÁVEL do vídeo (é a capa viva nos 0-2 segundos!).",
-        "- TÍTULO ÚNICO OBRIGATÓRIO ('quiz_title'): escreva um título curto e concreto (25-55 caracteres) baseado EXATAMENTE no Dilema #1 "
-        "(ex.: 'Casa Quitada ou Viajar o Mundo Grátis? 🤯'). NUNCA use títulos genéricos clonados como "
-        "'O QUE VOCÊ PREFERE? Escolhas impossíveis' ou 'QUAL VOCÊ ESCOLHERIA?'.",
-        "- IMAGENS DE ALTO IMPACTO VISUAL ('image_query' em inglês): descreva cenas hiper-vívidas, luminosas, "
-        "com estética 3D / cinematográfica vibrante, alto contraste, 1 único objeto/cenário focal gigante e fácil de reconhecer em 1 segundo "
-        "(ex.: 'luxury modern beach house glowing sunset vibrant 3d dramatic lighting', 'stack of golden cash banknotes glowing studio lighting').",
+        "- RITMO ULTRACURTO E CAPA IMBATÍVEL: coloque o dilema MAIS CONCRETO, VISUAL E IRRESISTÍVEL na posição #1 ('q1' — ele é a capa do vídeo nos primeiros 2 segundos!). "
+        "Mantenha 'top.title' e 'bottom.title' bem curtos (2 a 4 palavras concretas) e narrações diretas de 8 a 12 palavras.",
+        "- TÍTULO ÚNICO OBRIGATÓRIO ('quiz_title'): deve espelhar EXATAMENTE a Opção A vs. Opção B do Dilema #1 "
+        "(ex.: 'Casa Quitada ou Viajar o Mundo? 🤯'), com 25 a 55 caracteres. NUNCA use títulos genéricos nem escolha outro dilema que não seja o #1.",
+        "- IMAGENS NÍTIDAS E CONCRETAS NO PEXELS ('image_query' em inglês — CRÍTICO PARA RETENÇÃO): use EXATAMENTE 2 a 4 palavras concretas de foto real, "
+        "fácil de achar no Pexels/Pixabay e reconhecível em 1 segundo (ex.: 'luxury beach house', 'stack dollar bills', 'gourmet burger fries', "
+        "'airplane first class', 'happy family living room', 'futuristic city night'). "
+        "PROIBIDO colocar termos de estilo abstrato ou IA em 'image_query' ('3d render', 'cgi', 'studio lighting', 'dramatic lighting', 'vibrant', 'glowing', 'pop-out', 'neon', 'abstract', 'hyper-realistic'), "
+        "pois isso quebra a busca fotográfica do Pexels e gera fundos abstratos ou cartões sem foto!",
     ]
     if formulas:
         lines.append("- Fórmulas de outliers BR validadas:")

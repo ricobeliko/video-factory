@@ -413,14 +413,15 @@ class TestShortGrowthStage3(unittest.TestCase):
                 "bottom": {"title": "VIAJAR O MUNDO GRÁTIS"},
             }
         ]
-        # Título genérico clonado é substituído por título único do Dilema #1
+        # Título sempre espelha o Dilema #1 mesmo quando fallback_title traz tema/dilema diferente
         title = short_growth.build_quiz_dilemma_unique_title(
             dilemmas,
-            fallback_title="O QUE VOCÊ PREFERE? Escolhas impossíveis que vão bugar sua mente!",
+            fallback_title="Visitar o passado histórico ou colonizar Marte agora? 🤯",
         )
         self.assertIn("Casa Própria Quitada", title)
         self.assertIn("Viajar o Mundo Grátis", title)
-        self.assertNotIn("bugar", title.lower())
+        self.assertNotIn("Marte", title)
+        self.assertTrue(title.endswith("?") or title.endswith("🤯"))
         self.assertLessEqual(len(title), 58)
 
         # Duração e contagem de dilemas para alvo 40s
@@ -560,6 +561,16 @@ class TestShortGrowthStage3(unittest.TestCase):
         self.assertIn("59.5% Feminino", prompt_on)
         self.assertIn("ZERO temas sexuais/+18", prompt_on)
         self.assertIn("TÍTULO ÚNICO OBRIGATÓRIO", prompt_on)
+        self.assertIn("2 a 4 palavras concretas", prompt_on)
+
+        # Cascata de query concreta remove ruído 3D/lighting que falha no Pexels
+        cascade = QuizAssetManager._build_fallback_search_queries(
+            "3d render dramatic vibrant luxury beach house glowing studio lighting"
+        )
+        self.assertTrue(len(cascade) >= 2)
+        self.assertEqual(cascade[0], "luxury beach house")
+        self.assertNotIn("3d", cascade[0].lower())
+        self.assertNotIn("lighting", cascade[0].lower())
 
         # pop_out_3d em QuizAssetManager.prepare_image funciona sem erro e preserva resolução
         buf = io.BytesIO()
